@@ -14,6 +14,9 @@ export default class Screen
 
         this.mesh = _mesh
         this.sourcePath = _sourcePath
+        this.destroyed = false
+        this.playbackRequest = 0
+        this.wantsPlayback = true
 
         this.setModel()
     }
@@ -30,7 +33,7 @@ export default class Screen
         this.model.element.playsInline = true
         this.model.element.autoplay = true
         this.model.element.src = this.sourcePath
-        this.model.element.play()
+        this.play()
 
         // Texture
         this.model.texture = new THREE.VideoTexture(this.model.element)
@@ -47,8 +50,59 @@ export default class Screen
         this.scene.add(this.model.mesh)
     }
 
-    update()
+    async play()
     {
-        // this.model.group.rotation.y = Math.sin(this.time.elapsed * 0.0005) * 0.5
+        if(this.destroyed)
+            return false
+
+        const request = ++this.playbackRequest
+        this.wantsPlayback = true
+
+        try
+        {
+            await this.model.element.play()
+        }
+        catch(_error)
+        {
+            // Autoplay may be blocked; the user can retry through the interaction button.
+            if(request === this.playbackRequest)
+                this.wantsPlayback = false
+        }
+
+        return !this.destroyed && !this.model.element.paused
+    }
+
+    async togglePlayback()
+    {
+        if(this.destroyed)
+            return false
+
+        if(this.wantsPlayback || !this.model.element.paused)
+        {
+            this.pause()
+            return false
+        }
+
+        return this.play()
+    }
+
+    pause()
+    {
+        this.playbackRequest++
+        this.wantsPlayback = false
+        this.model.element.pause()
+    }
+
+    destroy()
+    {
+        this.destroyed = true
+        this.playbackRequest++
+        this.wantsPlayback = false
+        this.model.element.pause()
+        this.model.element.removeAttribute('src')
+        this.model.element.load()
+        this.model.texture.dispose()
+        this.model.material.dispose()
+        this.scene.remove(this.model.mesh)
     }
 }

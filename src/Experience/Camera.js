@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 export default class Camera
 {
-    constructor(_options)
+    constructor(options)
     {
         // Options
         this.experience = new Experience()
@@ -18,14 +18,14 @@ export default class Camera
         // Set up
         this.mode = 'default' // default \ debug
 
-        this.setInstance()
+        this.setInstance(options)
         this.setModes()
     }
 
-    setInstance()
+    setInstance({ fov = 20, far = 150 } = {})
     {
         // Set up
-        this.instance = new THREE.PerspectiveCamera(20, this.config.width / this.config.height, 0.1, 150)
+        this.instance = new THREE.PerspectiveCamera(fov, this.config.width / this.config.height, 0.1, far)
         this.instance.rotation.reorder('YXZ')
 
         this.scene.add(this.instance)

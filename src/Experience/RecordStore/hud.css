@@ -1,0 +1,63 @@
+.record-hud { --record-cream: #f2e6cf; --record-muted: #b5a99a; --record-accent: #e5ab7a; position: absolute; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; color: var(--record-cream); font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+.record-hud::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #131e273f, transparent 160px), linear-gradient(0deg, #131e2770, transparent 170px); pointer-events: none; }
+.record-hud [hidden] { display: none !important; }
+.record-hud .record-hud__brand { position: absolute; top: 35px; left: 40px; z-index: 2; max-width: calc(100% - 190px); }
+.record-hud .record-hud__eyebrow { display: flex; align-items: center; gap: 9px; margin: 0; color: #d6ae89; font: 10px/1.6 ui-monospace, Consolas, monospace; letter-spacing: .14em; }
+.record-hud .record-hud__disc { position: relative; display: block; width: 17px; height: 17px; border: 1px solid #dfc2a7; border-radius: 50%; box-shadow: inset 0 0 0 4px #dfc2a722; }
+.record-hud .record-hud__disc::after { content: ""; position: absolute; inset: 6px; background: #e8ab76; border-radius: 50%; }
+.record-hud .record-hud__brand h1 { margin: 10px 0 0; color: var(--record-cream); font-size: clamp(24px, 2.2vw, 33px); font-weight: 500; line-height: 1.4; letter-spacing: .12em; }
+.record-hud .record-hud__brand h1 span { color: var(--record-accent); }
+.record-hud .record-hud__intro { margin-top: 10px; color: var(--record-muted); font-size: 12px; letter-spacing: .07em; }
+.record-hud .record-hud__weather { position: absolute; top: 156px; left: 41px; display: flex; align-items: center; gap: 8px; color: #a6b8b5; font-size: 10px; letter-spacing: .05em; }
+.record-hud .record-hud__weather i { width: 4px; height: 4px; border-radius: 50%; background: #a8c8bf; box-shadow: 0 0 8px #a8c8bf55; }
+.record-hud button { font-family: inherit; cursor: pointer; color: inherit; touch-action: manipulation; }
+.record-hud button, .record-hud a { -webkit-tap-highlight-color: transparent; }
+.record-hud button:focus-visible { outline: 2px solid var(--record-accent); outline-offset: 4px; }
+.record-hud .record-hud__hotspots { position: absolute; inset: 0; }
+.record-hud .record-hud__marker { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; pointer-events: auto; transform: translate(-50%, -50%); }
+.record-hud .record-hud__marker > span { display: grid; place-items: center; width: 32px; height: 32px; background: #172c30ed; border: 1px solid #e8cda09e; border-radius: 50%; color: #ecd3a7; box-shadow: 0 0 0 5px #e5bb8910, 0 4px 15px #0004; transition: background .18s; }
+.record-hud .record-hud__marker svg { width: 17px; height: 17px; }
+.record-hud .record-hud__marker small { position: absolute; top: 48px; padding: 5px 8px; white-space: nowrap; border: 1px solid #d7b89228; border-radius: 5px; background: #19262fef; color: #e3d5c0; font-size: 10px; opacity: 0; transition: opacity .18s; }
+.record-hud .record-hud__marker:hover small, .record-hud .record-hud__marker:focus-visible small { opacity: 1; }
+.record-hud .record-hud__marker:hover > span { background: #3f4139; }
+.record-hud .record-hud__panel { position: absolute; top: 50%; right: 34px; width: 284px; max-height: calc(100% - 220px); overflow-y: auto; padding: 22px; transform: translateY(-44%); border: 1px solid #d2b68b3b; border-radius: 12px; background: #1c252ceF; box-shadow: 0 18px 50px #0003; backdrop-filter: blur(20px); pointer-events: auto; }
+.record-hud .record-hud__panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.record-hud .record-hud__panel .record-hud__eyebrow { font-size: 9px; letter-spacing: .1em; }
+.record-hud .record-hud__close { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; margin: -14px -14px -12px 0; border: 0; background: transparent; color: #b6b6af; font-size: 22px; }
+.record-hud .record-hud__panel h2 { margin: 14px 0 0; color: var(--record-cream); font-size: 23px; font-weight: 450; line-height: 1.5; letter-spacing: .03em; }
+.record-hud .record-hud__description { margin-top: 15px; color: #bdb9b0; font-size: 12px; line-height: 1.9; }
+.record-hud .record-hud__action { display: block; width: 100%; min-height: 46px; margin-top: 22px; padding: 11px 12px; border: 1px solid #e0b98a77; border-radius: 7px; background: #e0b98a15; color: #f0d6ac; font-size: 12px; transition: background .18s; }
+.record-hud .record-hud__action:hover { background: #e0b98a28; }
+.record-hud .record-hud__action[aria-pressed="true"] { background: #d0bda322; }
+.record-hud .record-hud__status { min-height: 18px; margin-top: 11px; color: #cbb18e; font-size: 10px; line-height: 1.8; }
+.record-hud .record-hud__footer { position: absolute; bottom: max(26px, env(safe-area-inset-bottom, 0px)); left: 50%; width: max-content; max-width: calc(100% - 32px); transform: translateX(-50%); text-align: center; }
+.record-hud .record-hud__hint { margin-bottom: 12px; color: #b6b6a8; font-size: 10px; letter-spacing: .08em; }
+.record-hud .record-hud__nav { display: flex; align-items: stretch; gap: 3px; padding: 5px; border: 1px solid #d6ba8f38; border-radius: 11px; background: #18232deF; box-shadow: 0 12px 35px #0002; backdrop-filter: blur(18px); pointer-events: auto; }
+.record-hud .record-hud__nav button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; min-width: 76px; padding: 11px 15px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #b1b5af; font-size: 12px; white-space: nowrap; }
+.record-hud .record-hud__nav svg { width: 18px; height: 18px; color: #c2b89f; }
+.record-hud .record-hud__nav button[aria-pressed="true"] { border-color: #e4be8b66; background: #e4be8b12; color: #f0d3a4; }
+.record-hud .record-hud__nav button:hover { background: #d6ba8f0c; }
+.record-hud .record-hud__nav button:last-child { border-left-color: #d6ba8f2c; }
+@media (max-width: 760px) { .record-hud .record-hud__brand { top: 24px; left: 22px; max-width: calc(100% - 150px); } .record-hud .record-hud__weather { top: 138px; left: 23px; } .record-hud .record-hud__panel { width: 260px; right: 22px; } }
+@media (max-width: 600px) {
+    .record-hud .record-hud__brand { top: max(19px, env(safe-area-inset-top, 0px)); left: 18px; max-width: calc(100% - 139px); }
+    .record-hud .record-hud__eyebrow { font-size: 8px; letter-spacing: .08em; gap: 6px; }
+    .record-hud .record-hud__disc { width: 13px; height: 13px; box-shadow: inset 0 0 0 3px #dfc2a722; }
+    .record-hud .record-hud__disc::after { inset: 4px; }
+    .record-hud .record-hud__brand h1 { margin-top: 8px; font-size: 22px; letter-spacing: .06em; }
+    .record-hud .record-hud__intro { margin-top: 6px; font-size: 11px; letter-spacing: 0; }
+    .record-hud .record-hud__weather { top: 119px; left: 19px; font-size: 9px; }
+    .record-hud .record-hud__footer { bottom: max(13px, env(safe-area-inset-bottom, 0px)); width: calc(100% - 32px); }
+    .record-hud .record-hud__hint { font-size: 9px; letter-spacing: .02em; margin-bottom: 10px; }
+    .record-hud .record-hud__nav { width: 100%; gap: 2px; }
+    .record-hud .record-hud__nav button { flex: 1; flex-direction: column; gap: 5px; min-width: 0; min-height: 54px; padding: 7px 3px; font-size: 10px; }
+    .record-hud .record-hud__panel { top: auto; right: 16px; bottom: max(112px, calc(env(safe-area-inset-bottom, 0px) + 110px)); left: 16px; width: auto; max-height: 31%; padding: 15px 16px 10px; transform: none; display: grid; grid-template-columns: minmax(0, 1fr) 105px; gap: 0 12px; }
+    .record-hud .record-hud__panel-heading, .record-hud .record-hud__panel h2 { grid-column: 1 / -1; }
+    .record-hud .record-hud__panel h2 { margin-top: 7px; font-size: 18px; }
+    .record-hud .record-hud__panel .record-hud__eyebrow { font-size: 8px; }
+    .record-hud .record-hud__description { grid-column: 1; margin-top: 8px; font-size: 10px; line-height: 1.8; }
+    .record-hud .record-hud__action { grid-column: 2; align-self: center; min-height: 44px; margin-top: 9px; padding: 9px 5px; font-size: 11px; }
+    .record-hud .record-hud__status { grid-column: 1 / -1; margin-top: 8px; min-height: 15px; font-size: 9px; }
+}
+@media (pointer: coarse) { .record-hud .record-hud__marker small { opacity: 1; } }
+@media (max-height: 520px) { .record-hud .record-hud__brand { top: 14px; left: 20px; } .record-hud .record-hud__intro, .record-hud .record-hud__weather, .record-hud .record-hud__hint { display: none; } .record-hud .record-hud__brand h1 { font-size: 22px; margin-top: 5px; } .record-hud .record-hud__footer { bottom: 12px; } .record-hud .record-hud__panel { top: 89px; bottom: 90px; max-height: calc(100% - 179px); padding: 12px 16px; transform: none; } .record-hud .record-hud__panel h2 { margin-top: 7px; font-size: 18px; } .record-hud .record-hud__description { margin-top: 8px; } .record-hud .record-hud__action { margin-top: 12px; } }

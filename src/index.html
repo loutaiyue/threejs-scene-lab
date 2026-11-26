@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Room in 3D</title>
+    <title>Room 001 · 房间里的小事</title>
 
     <meta itemprop="name" content="My Room in 3D — Experiment">
     <meta itemprop="description" content="Creative WebGL experiment with Three.js">
@@ -21,14 +21,102 @@
     <meta property="og:description" content="Creative WebGL experiment with Three.js">
     <meta property="og:image" content="https://my-room-in-3d.vercel.app/social/share-1200x630.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="experience"></div>
+    <main class="experience" aria-label="可探索的三维房间"></main>
+    <div class="explorer">
+        <header class="room-heading">
+            <p class="eyebrow"><span class="live-dot"></span> ROOM / 001</p>
+            <h1>房间里的小事<span>。</span></h1>
+            <p class="intro">待一会儿，发现一点小惊喜。</p>
+            <div class="scene-links">
+                <a class="scene-link" data-scene-link href="?scene=observatory">去山脊观星台 <span aria-hidden="true">↗</span></a>
+                <a class="scene-link" data-records-link href="?scene=records">去雨巷唱片店 <span aria-hidden="true">↗</span></a>
+                <a class="scene-link" data-tide-link href="?scene=tide">去潮汐邮局 <span aria-hidden="true">↗</span></a>
+                <a class="scene-link" data-greenhouse-link href="?scene=greenhouse">去雪夜温室 <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
+        <div class="discovery" role="status" aria-live="polite">
+            <span class="discovery-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span data-discovery>正在打开房间…</span>
+        </div>
+        <button class="reward-button" data-reward aria-pressed="false" hidden disabled>点亮萤火虫 ✦</button>
+        <p class="visually-hidden" data-reward-status role="status" aria-live="polite"></p>
+        <aside class="ambience" aria-label="房间氛围">
+            <button class="ambience-trigger" data-ambience-toggle aria-expanded="false" aria-controls="ambience-panel" disabled>
+                <span data-time-icon aria-hidden="true">☾</span> 氛围 <span class="ambience-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <section class="ambience-panel" id="ambience-panel" aria-labelledby="ambience-title" hidden>
+                <div class="ambience-heading">
+                    <div><p class="eyebrow">MAKE YOURSELF AT HOME</p><h2 id="ambience-title">换一种心情</h2></div>
+                    <button class="close-button" data-ambience-close aria-label="收起氛围设置">×</button>
+                </div>
+                <div class="ambience-tabs" role="tablist" aria-label="氛围设置分类">
+                    <button id="lighting-tab" role="tab" data-ambience-tab="lighting" aria-selected="true" aria-controls="lighting-controls">灯光</button>
+                    <button id="environment-tab" role="tab" data-ambience-tab="environment" aria-selected="false" aria-controls="environment-controls" tabindex="-1">天气与声音</button>
+                </div>
+                <section id="lighting-controls" role="tabpanel" aria-labelledby="lighting-tab">
+                <div class="time-switch" role="group" aria-label="选择时段">
+                    <button data-time="day" aria-pressed="false" disabled><span aria-hidden="true">☀</span> 白天</button>
+                    <button data-time="night" aria-pressed="true" disabled><span aria-hidden="true">☾</span> 夜晚</button>
+                </div>
+                <div class="theme-options" role="group" aria-label="选择灯光主题">
+                    <button data-theme="warm" aria-pressed="false" disabled><span class="theme-swatch swatch-warm" aria-hidden="true"></span><span>暖色放松<small>把忙碌留在门外</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+                    <button data-theme="neon" aria-pressed="true" disabled><span class="theme-swatch swatch-neon" aria-hidden="true"></span><span>霓虹游戏<small>今晚，还有下一关</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+                    <button data-theme="focus" aria-pressed="false" disabled><span class="theme-swatch swatch-focus" aria-hidden="true"></span><span>深夜工作<small>留一束光给灵感</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+                </div>
+                <div class="light-controls" role="group" aria-label="灯光开关">
+                    <button data-light="desk" aria-pressed="true" disabled><span class="light-dot" aria-hidden="true"></span>桌面灯<small class="light-state">已开</small></button>
+                    <button data-light="pc" aria-pressed="true" disabled><span class="light-dot" aria-hidden="true"></span>电脑灯<small class="light-state">已开</small></button>
+                    <button data-light="tv" aria-pressed="true" disabled><span class="light-dot" aria-hidden="true"></span>电视灯<small class="light-state">已开</small></button>
+                </div>
+                <p class="ambience-summary" data-ambience-summary>夜晚 · 霓虹游戏</p>
+                </section>
+                <section class="environment-controls" id="environment-controls" role="tabpanel" aria-labelledby="environment-tab" hidden>
+                    <p class="control-label">窗外的天气</p>
+                    <div class="weather-options" role="group" aria-label="选择天气">
+                        <button data-weather="clear" aria-pressed="true" disabled><span aria-hidden="true">☀</span> 晴朗</button>
+                        <button data-weather="rain" aria-pressed="false" disabled><span aria-hidden="true">☂</span> 下雨</button>
+                        <button data-weather="snow" aria-pressed="false" disabled><span aria-hidden="true">❄</span> 飘雪</button>
+                    </div>
+                    <button class="sound-toggle" data-sound-toggle aria-label="开启环境音" aria-pressed="false" disabled>
+                        <span class="sound-indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        <span><span data-sound-label>听听这个房间</span><small data-sound-hint>轻轻一点，让声音陪你待一会儿</small></span>
+                    </button>
+                    <div class="volume-control">
+                        <label for="room-volume">音量</label>
+                        <input id="room-volume" data-volume type="range" min="0" max="100" step="1" value="35" aria-valuetext="35%" disabled>
+                        <output for="room-volume" data-volume-value>35%</output>
+                    </div>
+                    <p class="environment-summary" data-environment-summary>晴朗 · 安静模式</p>
+                    <p class="visually-hidden" data-environment-status role="status" aria-live="polite"></p>
+                </section>
+                <p class="visually-hidden" data-ambience-status role="status" aria-live="polite"></p>
+            </section>
+        </aside>
+        <div class="hotspots" aria-label="房间里的互动点"></div>
+        <section class="detail-card" aria-labelledby="detail-title" hidden>
+            <div class="detail-heading">
+                <span class="eyebrow" data-detail-category></span>
+                <button class="close-button" data-reset aria-label="返回全景" title="返回全景（Esc）">↗</button>
+            </div>
+            <h2 id="detail-title"></h2>
+            <p data-detail-description></p>
+            <button class="action-button" data-action></button>
+            <p class="action-status" data-action-status role="status" aria-live="polite"></p>
+        </section>
+        <footer class="explorer-footer">
+            <p class="navigation-hint">拖动环顾 · 滚轮缩放 · 点击光点探索</p>
+            <nav class="object-nav" aria-label="选择探索物件">
+                <button data-object="screen" disabled><span>01</span> 电脑</button>
+                <button data-object="coffee" disabled><span>02</span> 咖啡</button>
+                <button data-object="chair" disabled><span>03</span> 转椅</button>
+                <button class="overview-button" data-reset disabled>全景 <span>↗</span></button>
+            </nav>
+        </footer>
+    </div>
     <div class="credits">
-        My Room in 3D by <a href="https://bruno-simon.com" target="_blank">Bruno Simon</a> (<a href="https://github.com/brunosimon/my-room-in-3d" target="_blank">Source code</a>)
+        Original room by <a href="https://bruno-simon.com" target="_blank" rel="noopener noreferrer">Bruno Simon</a> · <a href="https://github.com/brunosimon/my-room-in-3d" target="_blank" rel="noopener noreferrer">Source</a>
     </div>
 </body>
 </html>

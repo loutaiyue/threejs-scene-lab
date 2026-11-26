@@ -1,4 +1,5 @@
 uniform float uTime;
+uniform float uPuff;
 uniform float uTimeFrequency;
 uniform vec2 uUvFrequency;
 uniform vec3 uColor;
@@ -18,7 +19,8 @@ void main()
     float perlin = perlin2d(uv);
     perlin *= borderAlpha;
     perlin *= 0.6;
-    perlin = min(perlin, 1.0);
+    perlin = clamp(perlin * (1.0 + uPuff * 1.6), 0.0, 1.0);
 
-    gl_FragColor = vec4(uColor, perlin);
+    vec3 color = mix(uColor, vec3(1.0, 0.91, 0.8), uPuff * 0.35);
+    gl_FragColor = vec4(color, perlin);
 }

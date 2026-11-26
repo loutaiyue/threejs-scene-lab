@@ -8,6 +8,10 @@ import TopChair from './TopChair.js'
 import ElgatoLight from './ElgatoLight.js'
 import BouncingLogo from './BouncingLogo.js'
 import Screen from './Screen.js'
+import Exploration from './Exploration.js'
+import Ambience from './Ambience.js'
+import RoomEnvironment from './RoomEnvironment.js'
+import Fireflies from './Fireflies.js'
 
 export default class World
 {
@@ -30,6 +34,10 @@ export default class World
                 this.setElgatoLight()
                 this.setBouncingLogo()
                 this.setScreens()
+                this.ambience = new Ambience()
+                this.environment = new RoomEnvironment(this.experience)
+                this.fireflies = new Fireflies(this.experience)
+                this.exploration = new Exploration()
             }
         })
     }
@@ -83,6 +91,7 @@ export default class World
 
     resize()
     {
+        if(this.exploration) this.exploration.resize()
     }
 
     update()
@@ -101,9 +110,22 @@ export default class World
 
         if(this.bouncingLogo)
             this.bouncingLogo.update()
+
+        if(this.exploration)
+            this.exploration.update()
+
+        if(this.environment)
+            this.environment.update()
+
+        if(this.fireflies)
+            this.fireflies.update()
     }
 
     destroy()
     {
+        if(this.exploration) this.exploration.destroy()
+        if(this.ambience) this.ambience.destroy()
+        if(this.environment) this.environment.destroy()
+        if(this.fireflies) this.fireflies.destroy()
     }
 }

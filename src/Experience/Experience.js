@@ -27,6 +27,12 @@ export default class Experience
 
         // Options
         this.targetElement = _options.targetElement
+        const {
+            WorldClass = World,
+            assetGroups = assets,
+            camera,
+            navigation
+        } = _options.sceneOptions || {}
 
         if(!this.targetElement)
         {
@@ -40,11 +46,11 @@ export default class Experience
         this.setStats()
         this.setDebug()
         this.setScene()
-        this.setCamera()
+        this.setCamera(camera)
         this.setRenderer()
-        this.setResources()
-        this.setWorld()
-        this.setNavigation()
+        if(assetGroups.length) this.setResources(assetGroups)
+        this.setNavigation(navigation)
+        this.setWorld(WorldClass)
         
         this.sizes.on('resize', () =>
         {
@@ -83,8 +89,7 @@ export default class Experience
         this.config.largestSide = Math.max(this.config.width, this.config.height)
         
         // Debug
-        // this.config.debug = window.location.hash === '#debug'
-        this.config.debug = this.config.width > 420
+        this.config.debug = window.location.hash === '#debug'
     }
 
     setStats()
@@ -109,9 +114,9 @@ export default class Experience
         this.scene = new THREE.Scene()
     }
 
-    setCamera()
+    setCamera(options)
     {
-        this.camera = new Camera()
+        this.camera = new Camera(options)
     }
 
     setRenderer()
@@ -121,19 +126,19 @@ export default class Experience
         this.targetElement.appendChild(this.renderer.instance.domElement)
     }
 
-    setResources()
+    setResources(assetGroups)
     {
-        this.resources = new Resources(assets)
+        this.resources = new Resources(assetGroups)
     }
 
-    setWorld()
+    setWorld(WorldClass)
     {
-        this.world = new World()
+        this.world = new WorldClass()
     }
 
-    setNavigation()
+    setNavigation(options)
     {
-        this.navigation = new Navigation()
+        this.navigation = new Navigation(options)
     }
 
     update()
@@ -141,16 +146,16 @@ export default class Experience
         if(this.stats)
             this.stats.update()
         
+        if(this.navigation)
+            this.navigation.update()
+
         this.camera.update()
-        
-        if(this.renderer)
-            this.renderer.update()
 
         if(this.world)
             this.world.update()
 
-        if(this.navigation)
-            this.navigation.update()
+        if(this.renderer)
+            this.renderer.update()
 
         window.requestAnimationFrame(() =>
         {
@@ -168,6 +173,9 @@ export default class Experience
         this.config.largestSide = Math.max(this.config.width, this.config.height)
 
         this.config.pixelRatio = Math.min(Math.max(window.devicePixelRatio, 1), 2)
+
+        if(this.navigation)
+            this.navigation.resize()
 
         if(this.camera)
             this.camera.resize()

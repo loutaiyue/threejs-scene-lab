@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { gsap } from 'gsap'
 
 import Experience from './Experience.js'
 import vertexShader from './shaders/coffeeSteam/vertex.glsl'
@@ -13,6 +14,7 @@ export default class CoffeeSteam
         this.debug = this.experience.debug
         this.scene = this.experience.scene
         this.time = this.experience.time
+        this.puffTimeline = null
 
         // Debug
         if(this.debug)
@@ -41,6 +43,7 @@ export default class CoffeeSteam
             uniforms:
             {
                 uTime: { value: 0 },
+                uPuff: { value: 0 },
                 uTimeFrequency: { value: 0.0004 },
                 uUvFrequency: { value: new THREE.Vector2(4, 5) },
                 uColor: { value: new THREE.Color(this.model.color) }
@@ -93,8 +96,43 @@ export default class CoffeeSteam
         }
     }
 
+    puff()
+    {
+        if(this.puffTimeline)
+            return false
+
+        this.puffTimeline = gsap.timeline({
+            onComplete: () =>
+            {
+                this.puffTimeline = null
+            }
+        })
+        this.puffTimeline
+            .to(this.model.material.uniforms.uPuff, {
+                value: 1,
+                duration: 0.4,
+                ease: 'power2.out'
+            })
+            .to(this.model.material.uniforms.uPuff, {
+                value: 0,
+                duration: 2,
+                ease: 'sine.inOut'
+            }, '+=0.3')
+
+        return true
+    }
+
     update()
     {
         this.model.material.uniforms.uTime.value = this.time.elapsed
+    }
+
+    destroy()
+    {
+        if(this.puffTimeline)
+            this.puffTimeline.kill()
+
+        this.scene.remove(this.model.mesh)
+        this.model.material.dispose()
     }
 }

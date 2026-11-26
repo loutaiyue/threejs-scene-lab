@@ -4,235 +4,266 @@ import normalizeWheel from 'normalize-wheel'
 
 export default class Navigation
 {
-    constructor()
+    constructor(options = {})
     {
         this.experience = new Experience()
         this.targetElement = this.experience.targetElement
         this.camera = this.experience.camera
         this.config = this.experience.config
         this.time = this.experience.time
+        this.isFocused = false
+        this.pointers = new Map()
+        this.options = options
 
         this.setView()
+        this.resize()
+        this.snapView()
+        this.setEvents()
     }
 
     setView()
     {
-        this.view = {}
+        this.overviewRadius = this.options.radius || 38
+        this.portraitRatio = this.options.portraitRatio || 1.15
+        this.maxRadius = this.options.maxRadius || 130
+        this.overviewMinRadius = this.options.minRadius || 10
+        const spherical = new THREE.Spherical(this.overviewRadius, this.options.phi ?? Math.PI * 0.35, this.options.theta ?? - Math.PI * 0.25)
+        const target = this.options.target ? new THREE.Vector3(...this.options.target) : new THREE.Vector3(0, 2, 0)
+        this.initialView = { spherical: spherical.clone(), target: target.clone() }
+        this.view = {
+            spherical: {
+                value: spherical,
+                smoothed: spherical.clone(),
+                smoothing: 0.005,
+                limits: {
+                    radius: { min: this.overviewMinRadius, max: 50 },
+                    phi: { min: 0.01, max: Math.PI * 0.5 },
+                    theta: this.options.thetaLimits || { min: - Math.PI * 0.5, max: 0 }
+                }
+            },
+            target: {
+                value: target,
+                smoothed: target.clone(),
+                smoothing: 0.005,
+                limits: this.options.targetLimits || {
+                    x: { min: - 4, max: 4 },
+                    y: { min: 1, max: 6 },
+                    z: { min: - 4, max: 4 }
+                }
+            },
+            drag: { delta: new THREE.Vector2(), sensitivity: 1 },
+            pan: new THREE.Vector2(),
+            zoom: { delta: 0, sensitivity: 0.01 }
+        }
+        this.up = new THREE.Vector3()
+        this.right = new THREE.Vector3()
+        this.position = new THREE.Vector3()
+    }
 
-        this.view.spherical = {}
-        this.view.spherical.value = new THREE.Spherical(30, Math.PI * 0.35, - Math.PI * 0.25)
-        // this.view.spherical.value.radius = 5
-        this.view.spherical.smoothed = this.view.spherical.value.clone()
-        this.view.spherical.smoothing = 0.005
-        this.view.spherical.limits = {}
-        this.view.spherical.limits.radius = { min: 10, max: 50 }
-        this.view.spherical.limits.phi = { min: 0.01, max: Math.PI * 0.5 }
-        this.view.spherical.limits.theta = { min: - Math.PI * 0.5, max: 0 }
+    setEvents()
+    {
+        this.previousTouchAction = this.targetElement.style.touchAction
+        this.targetElement.style.touchAction = 'none'
+        this.onPointerDown = (event) =>
+        {
+            if(event.target.closest('button, a, input, select, textarea, [data-no-navigation]'))
+                return
 
-        this.view.target = {}
-        this.view.target.value = new THREE.Vector3(0, 2, 0)
-        // this.view.target.value.set(0, 3, -3)
-        this.view.target.smoothed = this.view.target.value.clone()
-        this.view.target.smoothing = 0.005
-        this.view.target.limits = {}
-        this.view.target.limits.x = { min: - 4, max: 4 }
-        this.view.target.limits.y = { min: 1, max: 6 }
-        this.view.target.limits.z = { min: - 4, max: 4 }
+            if(event.pointerType === 'mouse' && event.button > 2)
+                return
 
-        this.view.drag = {}
-        this.view.drag.delta = {}
-        this.view.drag.delta.x = 0
-        this.view.drag.delta.y = 0
-        this.view.drag.previous = {}
-        this.view.drag.previous.x = 0
-        this.view.drag.previous.y = 0
-        this.view.drag.sensitivity = 1
-        this.view.drag.alternative = false
+            this.pointers.set(event.pointerId, {
+                x: event.clientX,
+                y: event.clientY,
+                pan: event.button === 1 || event.button === 2 || event.ctrlKey || event.shiftKey
+            })
+            this.targetElement.setPointerCapture(event.pointerId)
+        }
 
-        this.view.zoom = {}
-        this.view.zoom.sensitivity = 0.01
+        this.onPointerMove = (event) =>
+        {
+            const pointer = this.pointers.get(event.pointerId)
+            if(!pointer)
+                return
+
+            const deltaX = event.clientX - pointer.x
+            const deltaY = event.clientY - pointer.y
+            if(this.pointers.size > 1)
+            {
+                const other = Array.from(this.pointers.entries()).find(([id]) => id !== event.pointerId)[1]
+                const previousDistance = Math.hypot(pointer.x - other.x, pointer.y - other.y)
+                const distance = Math.hypot(event.clientX - other.x, event.clientY - other.y)
+                this.view.zoom.delta += (previousDistance - distance) * 2
+                this.view.pan.x += deltaX * 0.5
+                this.view.pan.y += deltaY * 0.5
+            }
+            else if(pointer.pan)
+            {
+                this.view.pan.x += deltaX
+                this.view.pan.y += deltaY
+            }
+            else
+            {
+                this.view.drag.delta.x += deltaX
+                this.view.drag.delta.y += deltaY
+            }
+
+            pointer.x = event.clientX
+            pointer.y = event.clientY
+        }
+
+        this.onPointerEnd = (event) =>
+        {
+            this.pointers.delete(event.pointerId)
+            if(this.targetElement.hasPointerCapture(event.pointerId))
+                this.targetElement.releasePointerCapture(event.pointerId)
+        }
+
+        this.onWheel = (event) =>
+        {
+            if(event.target.closest('button, a, input, select, textarea, [data-no-navigation]'))
+                return
+
+            event.preventDefault()
+            this.view.zoom.delta += normalizeWheel(event).pixelY
+        }
+        this.onContextMenu = (event) => event.preventDefault()
+        this.onBlur = () =>
+        {
+            for(const id of this.pointers.keys())
+            {
+                if(this.targetElement.hasPointerCapture(id))
+                    this.targetElement.releasePointerCapture(id)
+            }
+            this.pointers.clear()
+            this.clearDeltas()
+        }
+
+        this.targetElement.addEventListener('pointerdown', this.onPointerDown)
+        this.targetElement.addEventListener('pointermove', this.onPointerMove)
+        this.targetElement.addEventListener('pointerup', this.onPointerEnd)
+        this.targetElement.addEventListener('pointercancel', this.onPointerEnd)
+        this.targetElement.addEventListener('lostpointercapture', this.onPointerEnd)
+        this.targetElement.addEventListener('wheel', this.onWheel, { passive: false })
+        this.targetElement.addEventListener('contextmenu', this.onContextMenu)
+        window.addEventListener('blur', this.onBlur)
+    }
+
+    clearDeltas()
+    {
+        this.view.drag.delta.set(0, 0)
+        this.view.pan.set(0, 0)
         this.view.zoom.delta = 0
+    }
 
-        /**
-         * Methods
-         */
-        this.view.down = (_x, _y) =>
+    focusOn({ target, radius = 8, phi, theta })
+    {
+        this.clearDeltas()
+        this.isFocused = true
+        this.view.spherical.limits.radius.min = 4
+        this.view.target.value.copy(target)
+        this.view.spherical.value.radius = radius
+        if(phi !== undefined)
+            this.view.spherical.value.phi = phi
+        if(theta !== undefined)
+            this.view.spherical.value.theta = theta
+
+        if(this.prefersReducedMotion())
+            this.snapView()
+    }
+
+    resetView()
+    {
+        this.clearDeltas()
+        this.isFocused = false
+        this.view.spherical.limits.radius.min = this.overviewMinRadius || 10
+        this.view.spherical.value.copy(this.initialView.spherical)
+        this.view.target.value.copy(this.initialView.target)
+
+        if(this.prefersReducedMotion())
+            this.snapView()
+    }
+
+    prefersReducedMotion()
+    {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    }
+
+    snapView()
+    {
+        this.view.spherical.smoothed.copy(this.view.spherical.value)
+        this.view.target.smoothed.copy(this.view.target.value)
+    }
+
+    resize()
+    {
+        const aspect = Math.max(this.config.width, 1) / Math.max(this.config.height, 1)
+        // Preserve the room's horizontal framing in portrait, leaving enough room
+        // for the model behind the target before the camera's 150-unit far plane.
+        const radius = Math.min(this.maxRadius || 130, (this.overviewRadius || 38) * Math.max(1, (this.portraitRatio || 1.15) / aspect))
+        this.initialView.spherical.radius = radius
+        this.view.spherical.limits.radius.max = Math.min(this.maxRadius || 130, Math.max(50, radius * 1.4))
+
+        if(!this.isFocused)
         {
-            this.view.drag.previous.x = _x
-            this.view.drag.previous.y = _y
+            this.clearDeltas()
+            this.view.spherical.value.radius = radius
+            if(this.prefersReducedMotion())
+                this.snapView()
         }
-
-        this.view.move = (_x, _y) =>
-        {
-            this.view.drag.delta.x += _x - this.view.drag.previous.x
-            this.view.drag.delta.y += _y - this.view.drag.previous.y
-
-            this.view.drag.previous.x = _x
-            this.view.drag.previous.y = _y
-        }
-
-        this.view.up = () =>
-        {
-
-        }
-
-        this.view.zoomIn = (_delta) =>
-        {
-            this.view.zoom.delta += _delta
-        }
-
-        /**
-         * Mouse events
-         */
-        this.view.onMouseDown = (_event) =>
-        {
-            _event.preventDefault()
-
-            this.view.drag.alternative = _event.button === 2 || _event.button === 1 || _event.ctrlKey || _event.shiftKey
-
-            this.view.down(_event.clientX, _event.clientY)
-
-            window.addEventListener('mouseup', this.view.onMouseUp)
-            window.addEventListener('mousemove', this.view.onMouseMove)
-        }
-
-        this.view.onMouseMove = (_event) =>
-        {
-            _event.preventDefault()
-            
-            this.view.move(_event.clientX, _event.clientY)
-        }
-
-        this.view.onMouseUp = (_event) =>
-        {
-            _event.preventDefault()
-            
-            this.view.up()
-
-            window.removeEventListener('mouseup', this.view.onMouseUp)
-            window.removeEventListener('mousemove', this.view.onMouseMove)
-        }
-
-        this.targetElement.addEventListener('mousedown', this.view.onMouseDown)
-        
-        /**
-         * Touch events
-         */
-        this.view.onTouchStart = (_event) =>
-        {
-            _event.preventDefault()
-
-            this.view.drag.alternative = _event.touches.length > 1
-
-            this.view.down(_event.touches[0].clientX, _event.touches[0].clientY)
-
-            window.addEventListener('touchend', this.view.onTouchEnd)
-            window.addEventListener('touchmove', this.view.onTouchMove)
-        }
-
-        this.view.onTouchMove = (_event) =>
-        {
-            _event.preventDefault()
-            
-            this.view.move(_event.touches[0].clientX, _event.touches[0].clientY)
-        }
-
-        this.view.onTouchEnd = (_event) =>
-        {
-            _event.preventDefault()
-            
-            this.view.up()
-
-            window.removeEventListener('touchend', this.view.onTouchEnd)
-            window.removeEventListener('touchmove', this.view.onTouchMove)
-        }
-
-        window.addEventListener('touchstart', this.view.onTouchStart)
-
-        /**
-         * Context menu
-         */
-        this.view.onContextMenu = (_event) =>
-        {
-            _event.preventDefault()
-        }
-        
-        window.addEventListener('contextmenu', this.view.onContextMenu)
-
-        /**
-         * Wheel
-         */
-        this.view.onWheel = (_event) =>
-        {
-            _event.preventDefault()
-
-            const normalized = normalizeWheel(_event)
-            this.view.zoomIn(normalized.pixelY)
-        }
-        
-        window.addEventListener('mousewheel', this.view.onWheel, { passive: false })
-        window.addEventListener('wheel', this.view.onWheel, { passive: false })
     }
 
     update()
     {
-        /**
-         * View
-         */
-        // Zoom
-        this.view.spherical.value.radius += this.view.zoom.delta * this.view.zoom.sensitivity
-
-        // Apply limits
-        this.view.spherical.value.radius = Math.min(Math.max(this.view.spherical.value.radius, this.view.spherical.limits.radius.min), this.view.spherical.limits.radius.max)
-
-        // Drag
-        if(this.view.drag.alternative)
+        const spherical = this.view.spherical
+        spherical.value.radius += this.view.zoom.delta * this.view.zoom.sensitivity
+        spherical.value.theta -= this.view.drag.delta.x * this.view.drag.sensitivity / Math.max(this.config.smallestSide, 1)
+        spherical.value.phi -= this.view.drag.delta.y * this.view.drag.sensitivity / Math.max(this.config.smallestSide, 1)
+        for(const key of ['radius', 'phi', 'theta'])
         {
-            const up = new THREE.Vector3(0, 1, 0)
-            const right = new THREE.Vector3(- 1, 0, 0)
-
-            up.applyQuaternion(this.camera.modes.default.instance.quaternion)
-            right.applyQuaternion(this.camera.modes.default.instance.quaternion)
-
-            up.multiplyScalar(this.view.drag.delta.y * 0.01)
-            right.multiplyScalar(this.view.drag.delta.x * 0.01)
-
-            this.view.target.value.add(up)
-            this.view.target.value.add(right)
-
-            // Apply limits
-            this.view.target.value.x = Math.min(Math.max(this.view.target.value.x, this.view.target.limits.x.min), this.view.target.limits.x.max)
-            this.view.target.value.y = Math.min(Math.max(this.view.target.value.y, this.view.target.limits.y.min), this.view.target.limits.y.max)
-            this.view.target.value.z = Math.min(Math.max(this.view.target.value.z, this.view.target.limits.z.min), this.view.target.limits.z.max)
-        }
-        else
-        {
-            this.view.spherical.value.theta -= this.view.drag.delta.x * this.view.drag.sensitivity / this.config.smallestSide
-            this.view.spherical.value.phi -= this.view.drag.delta.y * this.view.drag.sensitivity / this.config.smallestSide    
-        
-            // Apply limits
-            this.view.spherical.value.theta = Math.min(Math.max(this.view.spherical.value.theta, this.view.spherical.limits.theta.min), this.view.spherical.limits.theta.max)
-            this.view.spherical.value.phi = Math.min(Math.max(this.view.spherical.value.phi, this.view.spherical.limits.phi.min), this.view.spherical.limits.phi.max)
+            const limit = spherical.limits[key]
+            spherical.value[key] = THREE.MathUtils.clamp(spherical.value[key], limit.min, limit.max)
         }
 
-        this.view.drag.delta.x = 0
-        this.view.drag.delta.y = 0
-        this.view.zoom.delta = 0
+        if(this.view.pan.lengthSq() > 0)
+        {
+            // Scale pan movement with the viewing distance for precise close-up control.
+            const sensitivity = spherical.value.radius / 3000
+            const quaternion = this.camera.modes.default.instance.quaternion
+            this.up.set(0, 1, 0).applyQuaternion(quaternion).multiplyScalar(this.view.pan.y * sensitivity)
+            this.right.set(- 1, 0, 0).applyQuaternion(quaternion).multiplyScalar(this.view.pan.x * sensitivity)
+            this.view.target.value.add(this.up).add(this.right)
+            for(const axis of ['x', 'y', 'z'])
+            {
+                const limit = this.view.target.limits[axis]
+                this.view.target.value[axis] = THREE.MathUtils.clamp(this.view.target.value[axis], limit.min, limit.max)
+            }
+        }
+        this.clearDeltas()
 
-        // Smoothing
-        this.view.spherical.smoothed.radius += (this.view.spherical.value.radius - this.view.spherical.smoothed.radius) * this.view.spherical.smoothing * this.time.delta
-        this.view.spherical.smoothed.phi += (this.view.spherical.value.phi - this.view.spherical.smoothed.phi) * this.view.spherical.smoothing * this.time.delta
-        this.view.spherical.smoothed.theta += (this.view.spherical.value.theta - this.view.spherical.smoothed.theta) * this.view.spherical.smoothing * this.time.delta
+        // Exponential damping stays smooth at different frame rates and cannot overshoot.
+        const sphericalBlend = 1 - Math.exp(- spherical.smoothing * this.time.delta)
+        const targetBlend = 1 - Math.exp(- this.view.target.smoothing * this.time.delta)
+        for(const key of ['radius', 'phi', 'theta'])
+            spherical.smoothed[key] += (spherical.value[key] - spherical.smoothed[key]) * sphericalBlend
+        this.view.target.smoothed.lerp(this.view.target.value, targetBlend)
 
-        this.view.target.smoothed.x += (this.view.target.value.x - this.view.target.smoothed.x) * this.view.target.smoothing * this.time.delta
-        this.view.target.smoothed.y += (this.view.target.value.y - this.view.target.smoothed.y) * this.view.target.smoothing * this.time.delta
-        this.view.target.smoothed.z += (this.view.target.value.z - this.view.target.smoothed.z) * this.view.target.smoothing * this.time.delta
-
-        const viewPosition = new THREE.Vector3()
-        viewPosition.setFromSpherical(this.view.spherical.smoothed)
-        viewPosition.add(this.view.target.smoothed)
-
-        this.camera.modes.default.instance.position.copy(viewPosition)
+        this.position.setFromSpherical(spherical.smoothed).add(this.view.target.smoothed)
+        this.camera.modes.default.instance.position.copy(this.position)
         this.camera.modes.default.instance.lookAt(this.view.target.smoothed)
+    }
+
+    destroy()
+    {
+        this.onBlur()
+        this.targetElement.style.touchAction = this.previousTouchAction
+        this.targetElement.removeEventListener('pointerdown', this.onPointerDown)
+        this.targetElement.removeEventListener('pointermove', this.onPointerMove)
+        this.targetElement.removeEventListener('pointerup', this.onPointerEnd)
+        this.targetElement.removeEventListener('pointercancel', this.onPointerEnd)
+        this.targetElement.removeEventListener('lostpointercapture', this.onPointerEnd)
+        this.targetElement.removeEventListener('wheel', this.onWheel)
+        this.targetElement.removeEventListener('contextmenu', this.onContextMenu)
+        window.removeEventListener('blur', this.onBlur)
     }
 }

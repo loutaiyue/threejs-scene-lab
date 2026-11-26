@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { gsap } from 'gsap'
 
 import Experience from './Experience.js'
 
@@ -12,6 +13,8 @@ export default class TopChair
         this.scene = this.experience.scene
         this.world = this.experience.world
         this.time = this.experience.time
+        this.animation = { rotation: 0 }
+        this.spinTween = null
 
         this.setModel()
     }
@@ -32,8 +35,35 @@ export default class TopChair
         })
     }
 
+    spin()
+    {
+        if(this.spinTween)
+            return false
+
+        this.spinTween = gsap.to(this.animation, {
+            rotation: Math.PI * 2,
+            duration: 1.8,
+            ease: 'power2.inOut',
+            onComplete: () =>
+            {
+                this.animation.rotation = 0
+                this.spinTween = null
+            }
+        })
+
+        return true
+    }
+
     update()
     {
-        this.model.group.rotation.y = Math.sin(this.time.elapsed * 0.0005) * 0.5
+        this.model.group.rotation.y = Math.sin(this.time.elapsed * 0.0005) * 0.5 + this.animation.rotation
+    }
+
+    destroy()
+    {
+        if(this.spinTween)
+            this.spinTween.kill()
+
+        this.scene.remove(this.model.group)
     }
 }
