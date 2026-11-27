@@ -5,7 +5,9 @@ const destinations = [
     { id: 'observatory', name: '山脊观星台', short: '观星台', number: '02' },
     { id: 'records', name: '雨巷唱片店', short: '唱片店', number: '03' },
     { id: 'tide', name: '潮汐邮局', short: '邮局', number: '04' },
-    { id: 'greenhouse', name: '雪夜温室', short: '温室', number: '05' }
+    { id: 'greenhouse', name: '雪夜温室', short: '温室', number: '05' },
+    { id: 'maple', name: '枫谷电车站', short: '电车站', number: '06' },
+    { id: 'clockwork', name: '雨夜钟表铺', short: '钟表铺', number: '08' }
 ]
 
 export function sceneUrl(id, location = window.location.href)

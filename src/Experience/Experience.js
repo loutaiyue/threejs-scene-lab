@@ -1,17 +1,11 @@
 import * as THREE from 'three'
-import { Pane } from 'tweakpane'
 
 import Time from './Utils/Time.js'
 import Sizes from './Utils/Sizes.js'
-import Stats from './Utils/Stats.js'
 
-import Resources from './Resources.js'
 import Renderer from './Renderer.js'
 import Camera from './Camera.js'
-import World from './World.js'
 import Navigation from './Navigation.js'
-
-import assets from './assets.js'
 
 export default class Experience
 {
@@ -28,11 +22,15 @@ export default class Experience
         // Options
         this.targetElement = _options.targetElement
         const {
-            WorldClass = World,
-            assetGroups = assets,
+            WorldClass,
+            ResourcesClass,
+            assetGroups = [],
+            debugTools,
             camera,
             navigation
         } = _options.sceneOptions || {}
+
+        this.debugTools = debugTools
 
         if(!this.targetElement)
         {
@@ -48,7 +46,7 @@ export default class Experience
         this.setScene()
         this.setCamera(camera)
         this.setRenderer()
-        if(assetGroups.length) this.setResources(assetGroups)
+        if(assetGroups.length) this.setResources(assetGroups, ResourcesClass)
         this.setNavigation(navigation)
         this.setWorld(WorldClass)
         
@@ -89,14 +87,14 @@ export default class Experience
         this.config.largestSide = Math.max(this.config.width, this.config.height)
         
         // Debug
-        this.config.debug = window.location.hash === '#debug'
+        this.config.debug = Boolean(this.debugTools)
     }
 
     setStats()
     {
         if(this.config.debug)
         {
-            this.stats = new Stats(true)
+            this.stats = new this.debugTools.Stats(true)
         }
     }
 
@@ -104,7 +102,7 @@ export default class Experience
     {
         if(this.config.debug)
         {
-            this.debug = new Pane()
+            this.debug = new this.debugTools.Pane()
             this.debug.containerElem_.style.width = '320px'
         }
     }
@@ -126,9 +124,9 @@ export default class Experience
         this.targetElement.appendChild(this.renderer.instance.domElement)
     }
 
-    setResources(assetGroups)
+    setResources(assetGroups, ResourcesClass)
     {
-        this.resources = new Resources(assetGroups)
+        this.resources = new ResourcesClass(assetGroups)
     }
 
     setWorld(WorldClass)

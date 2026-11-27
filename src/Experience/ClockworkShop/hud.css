@@ -1,0 +1,67 @@
+.clockwork-hud {
+    position: absolute; inset: 0; pointer-events: none; color: #eee7d8;
+    --clockwork-gold: #d1b47d; --clockwork-muted: #bcc7c3;
+    --clockwork-border: #d9c49b3d;
+    --clockwork-serif: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+}
+.clockwork-hud [hidden] { display: none !important; }
+.clockwork-header { position: absolute; left: max(40px, calc(env(safe-area-inset-left, 0px) + 18px)); top: max(32px, calc(env(safe-area-inset-top, 0px) + 14px)); }
+.clockwork-kicker { color: var(--clockwork-gold); font: 10px/1.6 ui-monospace, Consolas, monospace; letter-spacing: .15em; }
+.clockwork-header h1 { margin: 12px 0 0; font: 500 clamp(28px, 2.6vw, 38px)/1.3 var(--clockwork-serif); letter-spacing: .1em; }
+.clockwork-header h1 > span { display: block; margin-top: 10px; color: #c3c8bd; font: 11px/1.7 "Microsoft YaHei", sans-serif; letter-spacing: .18em; }
+.clockwork-summary { margin-top: 18px; color: #aabcb5; font-size: 10px; letter-spacing: .07em; }
+.clockwork-marker { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ddc08aaf; border-radius: 50%; background: #253c3be8; color: #efd9b1; pointer-events: auto; transform: translate(-50%, -50%); box-shadow: 0 0 0 4px #1e303540, 0 3px 12px #12262d55; transition: background .18s; }
+.clockwork-marker > span { font: 11px ui-monospace, Consolas, monospace; }
+.clockwork-marker:hover { background: #526157; }
+.clockwork-nav { position: absolute; display: flex; gap: 3px; bottom: max(27px, calc(env(safe-area-inset-bottom, 0px) + 12px)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 5px; border: 1px solid var(--clockwork-border); border-radius: 10px; background: #263a39f5; box-shadow: 0 8px 30px #12242a55; pointer-events: auto; }
+.clockwork-nav button { display: flex; gap: 9px; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 5px; background: transparent; color: #c4cdc4; font-size: 12px; white-space: nowrap; }
+.clockwork-nav button > span { color: #9aa99b; font: 9px ui-monospace, Consolas, monospace; }
+.clockwork-nav button:hover, .clockwork-nav button[aria-pressed="true"] { background: #dcc79c14; color: #f1d5a5; }
+.clockwork-nav .clockwork-overview { border-left: 1px solid #d1be9829; border-radius: 0 5px 5px 0; }
+.clockwork-hint { position: absolute; bottom: max(92px, calc(env(safe-area-inset-bottom, 0px) + 77px)); left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); color: #bdc8c0; font-size: 10px; letter-spacing: .12em; text-shadow: 0 1px 6px #11272c; }
+.clockwork-hint span + span { display: none; }
+.clockwork-hud.is-focused .clockwork-hint { visibility: hidden; }
+.clockwork-panel { position: absolute; right: max(32px, calc(env(safe-area-inset-right, 0px) + 16px)); top: 50%; width: 278px; max-height: calc(100% - 188px); overflow-y: auto; padding: 20px 22px 18px; border: 1px solid var(--clockwork-border); border-radius: 10px; background: #263b39fa; box-shadow: 0 16px 48px #10272e66; transform: translateY(-50%); pointer-events: auto; touch-action: pan-y; scrollbar-width: thin; }
+.clockwork-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.clockwork-panel-top p { color: var(--clockwork-gold); font: 9px/1.7 ui-monospace, Consolas, monospace; letter-spacing: .07em; }
+.clockwork-panel-top button { flex: 0 0 44px; width: 44px; height: 44px; margin: -13px -15px -9px 0; border: 0; border-radius: 5px; background: transparent; color: #d6d8c9; font: 25px/1 sans-serif; }
+.clockwork-panel-top button:hover { background: #d9c39518; }
+.clockwork-panel h2 { margin: 17px 0 12px; color: #f0e4cf; font: 500 24px/1.5 var(--clockwork-serif); }
+.clockwork-description { color: #c1cbbf; font-size: 12px; line-height: 1.95; }
+.clockwork-action { width: 100%; min-height: 44px; margin-top: 20px; padding: 9px 12px; border: 1px solid #cbb17c88; border-radius: 5px; background: #cfb57e16; color: #edd1a0; font-size: 12px; }
+.clockwork-action:hover:not(:disabled) { background: #cfb57e2e; }
+.clockwork-action:disabled { opacity: .65; }
+.clockwork-status { min-height: 17px; margin-top: 12px; color: #b3c6b8; font-size: 10px; line-height: 1.8; }
+.clockwork-hud button:focus-visible, .clockwork-hud a:focus-visible, .clockwork-hud summary:focus-visible { outline: 2px solid var(--clockwork-gold); outline-offset: 3px; }
+.clockwork-hud .scene-switcher summary, .clockwork-hud .scene-switcher nav { background: #263b39fa; }
+@media (max-width: 800px) {
+    .clockwork-panel { top: auto; right: 12px; left: 12px; bottom: max(88px, calc(env(safe-area-inset-bottom, 0px) + 74px)); width: min(460px, calc(100% - 24px)); max-height: min(238px, 34%); margin-inline: auto; padding: 15px 17px 13px; transform: none; }
+    .clockwork-panel h2 { margin: 9px 0 6px; font-size: 20px; }
+    .clockwork-description { font-size: 11px; line-height: 1.75; }
+    .clockwork-action { margin-top: 10px; }
+    .clockwork-status { margin-top: 7px; }
+}
+@media (max-width: 600px) {
+    .clockwork-header { top: max(23px, calc(env(safe-area-inset-top, 0px) + 10px)); left: max(20px, calc(env(safe-area-inset-left, 0px) + 10px)); }
+    .clockwork-kicker { max-width: 250px; font-size: 8px; letter-spacing: .08em; }
+    .clockwork-header h1 { margin-top: 10px; font-size: 28px; }
+    .clockwork-header h1 > span { margin-top: 8px; font-size: 10px; letter-spacing: .12em; }
+    .clockwork-summary { margin-top: 12px; font-size: 9px; }
+    .clockwork-nav { bottom: max(17px, calc(env(safe-area-inset-bottom, 0px) + 10px)); }
+    .clockwork-nav button { gap: 5px; padding: 0 10px; font-size: 11px; }
+    .clockwork-nav button > span { font-size: 8px; }
+    .clockwork-hint { bottom: max(81px, calc(env(safe-area-inset-bottom, 0px) + 74px)); font-size: 9px; letter-spacing: .04em; }
+    .clockwork-hint span:first-child { display: none; }
+    .clockwork-hint span + span { display: inline; }
+}
+@media (max-width: 360px) { .clockwork-nav button > span { display: none; } }
+@media (max-height: 470px) {
+    .clockwork-header { top: 15px; }
+    .clockwork-header h1 { margin-top: 4px; font-size: 25px; }
+    .clockwork-header h1 > span, .clockwork-summary, .clockwork-hint { display: none; }
+    .clockwork-panel { top: 90px; bottom: 80px; left: auto; width: 260px; max-height: calc(100% - 170px); margin: 0; }
+    .clockwork-panel h2 { font-size: 19px; }
+    .clockwork-description { display: none; }
+    .clockwork-nav { bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .clockwork-hud * { transition: none !important; animation: none !important; } }

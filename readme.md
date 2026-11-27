@@ -96,12 +96,21 @@ or packages. The landscape and star distribution use fixed seeds.
 - Portrait framing adapts to the screen. Reduced motion freezes sky shimmer and
   makes telescope/camera changes immediate; background tabs pause animation.
 
-Scene configuration lives in `src/Experience/scenes.js`. `Experience` accepts
-`sceneOptions` with a world class, asset groups, camera settings and navigation
-settings, while keeping the original room as the default. Each world implements
-`update()`, `resize()` and `destroy()`. The observatory modules are in
-`src/Experience/Observatory/`; their groups, event listeners, geometries,
-materials and generated textures belong to the world and are released by it.
+Scene configuration lives in `src/Experience/scenes.js` as lightweight metadata
+and lazy world loaders. The entry point awaits `loadSceneOptions(selectedScene)`
+before passing the resolved world class, asset groups, optional resource loader,
+camera and navigation settings to the synchronous `Experience` singleton.
+An absent or unknown scene selects the original room through `roomScene.js`;
+procedural routes do not download its model loaders or media-control code.
+Tweakpane and performance stats are requested only when the URL ends in `#debug`.
+`window.experienceReady` resolves to the initialized experience, or `null` after
+a handled startup failure with a refresh message. Deploy the whole `dist/`
+directory, including the generated JavaScript and CSS chunks.
+
+Each world implements `update()`, `resize()` and `destroy()`. The observatory
+modules are in `src/Experience/Observatory/`; their groups, event listeners,
+geometries, materials and generated textures belong to the world and are
+released by it.
 
 Run `npm test` for the room interaction checks plus scene-loading, camera-reset,
 portrait framing and deterministic terrain regressions; `npm run build` produces
@@ -110,7 +119,7 @@ the static site in `dist/`.
 ## Scene 003 · 雨巷唱片店
 
 Open `http://localhost:8080/?scene=records`, click **去雨巷唱片店** under
-the room title, or choose **雨巷唱片店** in the top-right scene menu. All five
+the room title, or choose **雨巷唱片店** in the top-right scene menu. All seven
 scenes are reachable from each other. Scene changes reload the page and reset
 visit-only progress; saved room lighting/weather preferences remain available.
 
@@ -187,3 +196,34 @@ pots, a seedling bench, and two amber pendant lights.
 The scene uses the shared camera and exploration controls. Reduced motion holds
 the snowfall still and applies the watering and vent actions immediately.
 Animations pause while the page is hidden.
+
+## Scene 006 · 枫谷电车站
+
+Open `http://localhost:8080/?scene=maple`, click **去枫谷电车站** from the room,
+or choose **枫谷电车站** in any procedural scene's menu. A mint-green vintage
+tram waits beside a timber shelter, a warm ticket kiosk and an autumn grove.
+The closed-loop rails, carriage, platform, trees and lettering are generated
+locally without additional assets, packages or network requests.
+
+- **电车** closes its sliding doors, makes one circuit and returns to the same
+  stop with its doors open. A departure cannot be queued twice; a completed
+  journey increments the visit-only counter once. You can depart again.
+- **站台灯** switches the platform lamps independently. The tram headlights,
+  cabin and ticket-kiosk windows remain warm.
+- **线路牌** physically turns the timetable over to reveal the local loop map;
+  another click turns it back.
+- Model taps, projected markers and footer buttons use shared exploration.
+  **Esc** closes the scene menu before returning a detail to the overview.
+  Desktop-to-portrait resize reframes the current detail without selecting it
+  again. Focus lost while departure is disabled returns only if the user has
+  not moved focus elsewhere.
+- Reduced motion completes the journey and board changes immediately. Hidden
+  pages pause the journey rather than skipping it on return. No audio is
+  auto-started, and this scene makes no external submissions.
+
+`src/Experience/MapleStation/` contains the world, Railway, Tram, Station,
+Landscape and HUD. Resources are released through the shared instanced-resource
+disposer. `npm test` runs the original checks plus railway closure, deterministic
+landscape, journey/door state, independent controls, hidden-page pause, reduced
+motion, seven-scene navigation and cleanup regressions. `npm run build` generates
+the production site.

@@ -134,10 +134,12 @@ test('cleanup releases instanced GPU buffers, geometry, materials and textures e
     for(const [resource, count] of counts) assert.equal(count, 1, resource.name || resource.type || resource.uuid)
 })
 
-test('five-scene registry uses asset-free greenhouse construction and preserves scene URL context', () => {
+test('greenhouse registry stays asset-free and preserves scene URL context alongside other scenes', () => {
     const registry = load('scenes.js', {
         './Observatory/Observatory.js': class {}, './RecordStore/RecordStore.js': class {},
-        './TidePost/TidePost.js': class {}, './WinterGarden/WinterGarden.js': class {}
+        './TidePost/TidePost.js': class {}, './WinterGarden/WinterGarden.js': class {},
+        './MapleStation/MapleStation.js': class {},
+        './ClockworkShop/ClockworkShop.js': class {}
     })
     assert.equal(registry.scenes.greenhouse.options, registry.winterGardenScene)
     assert.equal(registry.winterGardenScene.assetGroups.length, 0)

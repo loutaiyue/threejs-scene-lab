@@ -64,14 +64,17 @@ test('observatory navigation restores its own overview after focus and portrait 
 
 test('procedural scenes start after navigation without requesting original room assets', () => {
     const defaultAssets = [{ name: 'base', items: [] }]
+    const assetRequests = []
+    const RoomWorld = class {}
+    const Resources = class { constructor(groups) { assetRequests.push(groups) } }
+    const roomOptions = load('roomScene.js', {
+        './World.js': RoomWorld, './Resources.js': Resources, './assets.js': defaultAssets
+    }).default
     const stubs = {
-        './Utils/Time.js': class {}, './Utils/Sizes.js': class { on() {} }, './Utils/Stats.js': class {},
-        './Resources.js': class {}, './Renderer.js': class {}, './Camera.js': class {}, './World.js': class {},
-        './Navigation.js': class {}, './assets.js': defaultAssets,
-        tweakpane: { Pane: class {} }
+        './Utils/Time.js': class {}, './Utils/Sizes.js': class { on() {} },
+        './Renderer.js': class {}, './Camera.js': class {}, './Navigation.js': class {}
     }
     const Experience = load('Experience.js', stubs).default
-    const assetRequests = []
     class Harness extends Experience {
         setConfig() { this.config = {} }
         setStats() {}
@@ -79,7 +82,6 @@ test('procedural scenes start after navigation without requesting original room 
         setScene() { this.scene = new THREE.Scene() }
         setCamera(options) { this.cameraOptions = options }
         setRenderer() {}
-        setResources(groups) { assetRequests.push(groups) }
         setNavigation(options) { this.navigation = options || { room: true } }
         update() {}
     }
@@ -96,7 +98,10 @@ test('procedural scenes start after navigation without requesting original room 
     assert.equal(procedural.cameraOptions.fov, 36)
     assert.equal(assetRequests.length, 0)
     Experience.instance = null
-    new Harness({ targetElement: {} })
+    const room = new Harness({ targetElement: {}, sceneOptions: roomOptions })
+    assert.ok(room.world instanceof RoomWorld)
+    assert.ok(room.resources instanceof Resources)
+    assert.equal(room.navigation.room, true)
     assert.equal(assetRequests.length, 1)
     assert.equal(assetRequests[0], defaultAssets)
 })

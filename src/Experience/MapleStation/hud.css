@@ -1,0 +1,101 @@
+.maple-hud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #f1eee3;
+    --maple-accent: #e9c38c;
+    --maple-muted: #b4c2b9;
+    --maple-border: #d2d3b637;
+    --maple-serif: "Songti SC", "Noto Serif SC", "SimSun", serif;
+}
+.maple-hud::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 43%, transparent 43%, #102b2e45 100%);
+}
+.maple-heading {
+    position: absolute;
+    left: max(42px, calc(env(safe-area-inset-left, 0px) + 16px));
+    top: max(37px, calc(env(safe-area-inset-top, 0px) + 12px));
+}
+.maple-eyebrow { display: flex; align-items: center; gap: 8px; color: #cfb88c; font: 10px/1.5 ui-monospace, Consolas, monospace; letter-spacing: .15em; }
+.maple-eyebrow > span { width: 5px; height: 5px; border-radius: 50%; background: #e9c38c; box-shadow: 0 0 12px #e9c38c60; }
+.maple-heading h1 { margin: 10px 0 0; color: #f2eddf; font: 500 clamp(27px, 3vw, 40px)/1.2 var(--maple-serif); letter-spacing: .1em; }
+.maple-heading h1 > span { color: var(--maple-accent); }
+.maple-intro { margin-top: 10px; color: #bfcbc0; font-size: 11px; letter-spacing: .13em; }
+.maple-summary { margin-top: 17px; color: #a9bdb0; font-size: 10px; letter-spacing: .07em; }
+.maple-marker {
+    position: absolute; display: grid; width: 44px; height: 44px; place-items: center;
+    border: 1px solid #efcb9282; border-radius: 50%; background: #243b36e8; color: #f1d8ad;
+    box-shadow: 0 0 0 4px #17302f30, 0 3px 13px #10252566;
+    pointer-events: auto; transform: translate(-50%, -50%); transition: background .18s;
+}
+.maple-marker:hover { background: #55604c; }
+.maple-marker__label { position: absolute; top: 7px; left: 51px; padding: 7px 9px; border-radius: 5px; background: #233832f5; color: #eddfc1; font-size: 10px; white-space: nowrap; opacity: 0; translate: -4px 0; transition: opacity .18s, translate .18s; pointer-events: none; }
+.maple-marker:hover .maple-marker__label, .maple-marker:focus-visible .maple-marker__label { opacity: 1; translate: 0; }
+.maple-icon { position: relative; display: inline-block; flex: 0 0 18px; width: 18px; height: 18px; }
+.maple-icon::before, .maple-icon::after { content: ""; display: block; position: absolute; box-sizing: border-box; }
+.maple-icon--tram::before { top: 2px; left: 4px; width: 10px; height: 12px; border: 1.2px solid; border-radius: 3px; }
+.maple-icon--tram::after { top: 6px; left: 6px; width: 6px; height: 4px; border: 1px solid; border-radius: 1px; box-shadow: -2px 8px 0 -1px currentColor, 2px 8px 0 -1px currentColor; }
+.maple-icon--lamp::before { top: 3px; left: 4px; width: 10px; height: 8px; border: 1.1px solid; border-radius: 5px 5px 2px 2px; }
+.maple-icon--lamp::after { top: 11px; left: 8px; width: 1px; height: 5px; background: currentColor; box-shadow: -2px 4px 0, 2px 4px 0; }
+.maple-icon--board::before { top: 3px; left: 3px; width: 12px; height: 9px; border: 1.1px solid; border-radius: 1px; }
+.maple-icon--board::after { left: 6px; top: 6px; width: 6px; height: 1px; background: currentColor; box-shadow: 0 3px 0, 1px 7px 0 -0.1px; }
+.maple-icon--overview::before { inset: 3px; border: 1px dashed; border-radius: 50%; }
+.maple-icon--overview::after { inset: 7px; border: 1px solid; border-radius: 50%; }
+.maple-footer { position: absolute; bottom: max(29px, calc(env(safe-area-inset-bottom, 0px) + 14px)); left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); }
+.maple-hint { margin-bottom: 11px; text-align: center; color: #bac8b9; font-size: 10px; letter-spacing: .13em; text-shadow: 0 1px 6px #132b2b; }
+.maple-hint span + span { display: none; }
+.maple-hud.is-focused .maple-hint { visibility: hidden; }
+.maple-controls { display: flex; gap: 3px; padding: 5px; border: 1px solid var(--maple-border); border-radius: 12px; background: #21342df2; box-shadow: 0 7px 28px #10242550; pointer-events: auto; backdrop-filter: blur(14px); }
+.maple-controls button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 7px; background: transparent; color: #bac9b9; font-size: 12px; white-space: nowrap; }
+.maple-control-number { color: #7f9583; font: 9px ui-monospace, Consolas, monospace; }
+.maple-controls button:hover, .maple-controls button[aria-pressed="true"] { background: #ead4ab12; color: #f1d2a0; }
+.maple-controls button:last-child { border-left: 1px solid #d2d3b619; border-radius: 0 7px 7px 0; }
+.maple-panel {
+    position: absolute; top: 50%; right: max(34px, calc(env(safe-area-inset-right, 0px) + 14px));
+    width: 276px; max-height: calc(100% - 178px); overflow-y: auto; padding: 23px 21px 17px;
+    border: 1px solid var(--maple-border); border-radius: 13px; background: #21362ff5;
+    box-shadow: 0 18px 55px #0e242b70; transform: translateY(-50%); backdrop-filter: blur(15px);
+    pointer-events: auto; touch-action: pan-y; scrollbar-width: thin;
+}
+.maple-close { position: absolute; top: 5px; right: 5px; width: 44px; height: 44px; border: 0; border-radius: 7px; background: none; color: #bac8b7; font-size: 23px; }
+.maple-close:hover { background: #e8d5aa12; color: #f3e4c7; }
+.maple-category { padding-right: 28px; color: #dcbf8b; font: 9px/1.6 ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+.maple-panel h2 { margin: 12px 0 10px; color: #f0e5ce; font: 500 23px/1.4 var(--maple-serif); letter-spacing: .03em; }
+.maple-description { color: #bac8b8; font-size: 12px; line-height: 1.85; }
+.maple-action { width: 100%; min-height: 44px; margin-top: 17px; padding: 8px 10px; border: 1px solid #e9c38c60; border-radius: 7px; background: #e9c38c15; color: #efd4a7; font-size: 12px; }
+.maple-action:hover:not(:disabled) { background: #e9c38c26; }
+.maple-action:disabled { opacity: .66; }
+.maple-status { margin-top: 10px; min-height: 16px; color: #a5bba5; font-size: 10px; line-height: 1.65; }
+.maple-hud button:focus-visible, .maple-hud summary:focus-visible, .maple-hud a:focus-visible { outline: 2px solid var(--maple-accent); outline-offset: 3px; }
+.maple-hud .scene-switcher summary { background: #21362fee; }
+@media (max-width: 800px) {
+    .maple-panel { top: auto; right: 12px; left: 12px; bottom: max(90px, calc(env(safe-area-inset-bottom, 0px) + 77px)); width: min(460px, calc(100% - 24px)); max-height: min(235px, 36%); margin-inline: auto; padding: 14px 16px 12px; transform: none; }
+    .maple-panel h2 { margin: 4px 0 5px; font-size: 20px; }
+    .maple-description { font-size: 11px; line-height: 1.65; }
+    .maple-action { margin-top: 9px; }
+    .maple-status { margin-top: 6px; }
+    .maple-footer { bottom: max(17px, calc(env(safe-area-inset-bottom, 0px) + 10px)); }
+}
+@media (max-width: 600px) {
+    .maple-heading { top: max(24px, calc(env(safe-area-inset-top, 0px) + 9px)); left: max(19px, calc(env(safe-area-inset-left, 0px) + 8px)); }
+    .maple-eyebrow { font-size: 8px; letter-spacing: .08em; }
+    .maple-heading h1 { margin-top: 8px; font-size: 26px; letter-spacing: .06em; }
+    .maple-intro { font-size: 10px; margin-top: 8px; }
+    .maple-summary { font-size: 9px; margin-top: 12px; }
+    .maple-control-number { display: none; }
+    .maple-controls button { gap: 5px; padding-inline: 10px; font-size: 11px; }
+    .maple-hint { font-size: 9px; letter-spacing: .06em; }
+    .maple-hint span:first-child { display: none; }
+    .maple-hint span + span { display: inline; }
+}
+@media (max-height: 470px) {
+    .maple-heading { top: 17px; }
+    .maple-intro, .maple-hint { display: none; }
+    .maple-heading h1 { font-size: 26px; }
+    .maple-summary { margin-top: 9px; }
+    .maple-panel { max-height: calc(100% - 156px); }
+}
+@media (prefers-reduced-motion: reduce) { .maple-hud * { animation: none !important; transition: none !important; } }
