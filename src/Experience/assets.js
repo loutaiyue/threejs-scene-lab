@@ -1,4 +1,4 @@
-export default [
+const assets = [
     {
         name: 'base',
         data: {},
@@ -21,11 +21,13 @@ export default [
             
             { name: 'macScreenModel', source: '/assets/macScreenModel.glb', type: 'model' },
             
-            { name: 'bakedDayTexture', source: '/assets/bakedDay.jpg', type: 'texture' },
-            { name: 'bakedNightTexture', source: '/assets/bakedNight.jpg', type: 'texture' },
-            { name: 'bakedNeutralTexture', source: '/assets/bakedNeutral.jpg', type: 'texture' },
-            { name: 'lightMapTexture', source: '/assets/lightMap.jpg', type: 'texture' },
+            { name: 'bakedDayTexture', source: '/assets/room-optimized/bakedDay.jpg', type: 'texture' },
+            { name: 'bakedNightTexture', source: '/assets/room-optimized/bakedNight.jpg', type: 'texture' },
+            { name: 'bakedNeutralTexture', source: '/assets/room-optimized/bakedNeutral.jpg', type: 'texture' },
+            { name: 'lightMapTexture', source: '/assets/room-optimized/lightMap.jpg', type: 'texture' },
             { name: 'roomModel', source: '/assets/roomModel.glb' },
         ]
     }
 ]
+
+export default assets
