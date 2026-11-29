@@ -1,259 +1,163 @@
-# My Room in 3D
+# Three.js Scene Lab · 多场景交互实验
 
-## Links
+**基于 Bruno Simon 原项目的个人学习与多场景交互实验。**
 
-- [GitHub](https://github.com/brunosimon/my-room-in-3d)
-- [Live](https://my-room-in-3d.vercel.app)
+这个项目以 Bruno Simon 的 My Room in 3D 为基础，用来练习 Three.js 场景搭建、程序化建模、交互设计、浏览器音效和资源管理。原始房间与基础工程来自上游项目；本版本在此基础上扩展了房间交互、氛围系统和六个独立场景，并整理了加载、资源释放与构建流程。部分迭代在 AI 编程工具辅助下完成。
 
-## Setup
+![七个场景的运行截图总览：房间、观星台、唱片店、邮局、温室、电车站与钟表铺](docs/images/scenes-overview.webp)
 
-Download [Node.js](https://nodejs.org/en/download/).
-Run this followed commands:
+*当前版本的本地浏览器运行实拍。*
 
-``` bash
-# Install dependencies (only the first time)
-npm install
+当前用于个人学习与私有源码备份。源码仓库：[loutaiyue/threejs-scene-lab](https://github.com/loutaiyue/threejs-scene-lab)。
 
-# Run the local server at localhost:8080
+## 来源与鸣谢
+
+- 原作者：[Bruno Simon](https://bruno-simon.com/)
+- 原始项目：[brunosimon/my-room-in-3d](https://github.com/brunosimon/my-room-in-3d)
+- 原项目演示：[My Room in 3D](https://my-room-in-3d.vercel.app/)（这是上游演示，不是本版本的网站）
+
+原始房间的模型、贴图及项目基础保留其来源信息；页面底部也保留了原作者与原仓库链接。本版本的新增场景与工程调整记录在 Git 提交历史中。
+
+## 场景一览
+
+当前共有七个可访问场景，沿用现有界面编号。下表路径以本地开发站点为起点。
+
+| 场景 | 路径 | 可以探索的内容 |
+| --- | --- | --- |
+| 001 · 房间里的小事 | `/` | 电脑屏幕、咖啡、转椅；昼夜与灯光主题；雨雪、环境音和萤火虫奖励 |
+| 002 · 山脊观星台 | `/?scene=observatory` | 望远镜姿态、虚构星图与引路灯 |
+| 003 · 雨巷唱片店 | `/?scene=records` | 黑胶唱机与合成音效、霓虹招牌、街角雨景 |
+| 004 · 潮汐邮局 | `/?scene=tide` | 寄信动画、航标灯、潮汐与浮动小船 |
+| 005 · 雪夜温室 | `/?scene=greenhouse` | 浇水动画、暖灯、可开合天窗与飘雪 |
+| 006 · 枫谷电车站 | `/?scene=maple` | 电车环线行驶、站台灯、可翻转线路牌 |
+| 008 · 雨夜钟表铺 | `/?scene=clockwork` | 落地钟摆与齿轮、怀表上弦、独立工作灯 |
+
+六个新增场景主要通过代码生成几何、材质与图案，无需额外下载场景模型。默认房间继续使用原项目的模型与媒体，并采用固定的 2048 × 2048 烘焙贴图。
+
+<details>
+<summary>查看交互近景：枫谷电车站与雨夜钟表铺</summary>
+
+**枫谷电车站 · 电车交互**
+
+点击电车进入近景，通过右侧详情按钮让电车关门并绕站行驶。
+
+![枫谷电车站的电车近景，右侧显示详情介绍与“关门，出发”按钮](docs/images/maple-detail.webp)
+
+**雨夜钟表铺 · 怀表修理台**
+
+靠近修表台，查看打开的怀表、黄铜齿轮、工具与工作灯，并通过详情按钮为怀表上弦。
+
+![雨夜钟表铺的修表台近景，展示怀表、工具与“为怀表上弦”按钮](docs/images/clockwork-detail.webp)
+
+</details>
+
+## 本地运行
+
+使用 **Node.js 24**。当前受测版本为 Node.js **24.22.2**、npm **11.19.0**；`.nvmrc` 记录了对应的 Node 版本，CI 也读取此文件。
+
+在项目根目录执行：
+
+```bash
+# 按锁文件安装依赖
+npm ci
+
+# 启动开发服务器
 npm run dev
-
-# Build for production in the dist/ directory
-npm run build
 ```
 
-## Production size and runtime overhead
+默认地址为 `http://localhost:8080/`。如果端口被占用，开发配置会选择其他端口，以终端输出为准。开发服务器会尝试自动打开浏览器。
 
-`npm run build` keeps all seven scenes and the current visual quality, but excludes
-the archived 4K room textures, unused Basis files, Draco encoders and alternate
-decoders. Original source assets remain in `static/`. The room still uses its
-fixed 2048-square textures and the original videos and models. Production retains
-the JavaScript Draco decoder required by the compressed GLTF models.
+### 常用命令
 
-Run `npm run size` after a build to see deployment size, category totals, and raw
-and estimated gzip sizes for scripts and styles. Initial JavaScript includes
-every entry script, including the shared Three.js vendor and runtime chunks.
-Gzip estimates require compression at the hosting server; deployment size is
-not the amount downloaded by every scene. `npm run size -- --check` enforces a
-12 MB decimal production budget and checks required and excluded assets. The
-comparison baseline in `bundler/size-baseline.json` is commit `dcb3faf`.
+| 命令 | 用途 |
+| --- | --- |
+| `npm ci` | 按 `package-lock.json` 安装依赖 |
+| `npm run dev` | 启动本地开发服务器 |
+| `npm test` | 运行场景、交互、加载与资源管理回归测试 |
+| `npm run build` | 生成生产站点到 `dist/` |
+| `npm run size` | 查看构建体积、分类和脚本 gzip 估算 |
+| `npm run size -- --check` | 检查 12 MB 生产包预算及必要资源 |
+| `npm run build:debug` | 生成包含 source map 的诊断构建 |
 
-Production source maps are off by default. Use `npm run build:debug` when source
-maps are needed; this is a larger diagnostic build, so run the ordinary build
-again before checking the production budget or deploying. Development source
-maps are unchanged. Deploy the complete generated directory, including runtime,
-vendor and asynchronous scene chunks.
+`build:debug` 会产生更大的构建产物。检查正式体积或部署前，重新执行普通的 `npm run build`。
 
-Normal visits do not import or construct debug OrbitControls; these load with
-the other tools only for an initial `#debug` URL. Rendering keeps its existing
-antialiasing, pixel ratio, colors and direct-render path without constructing an
-unused postprocessing composer. Draco uses at most two workers, then terminates
-them and revokes its generated worker URL after the final asset group settles.
-Room screens pause in background tabs and resume only when playback was still
-wanted; an explicit user pause survives tab changes.
+## 交互方式
 
-## Room exploration
+- 桌面端拖动环顾、滚轮缩放；右键／中键拖动，或按住 Shift／Ctrl 拖动进行平移。
+- 触屏使用单指环顾、双指平移或缩放；也可直接点选物件。
+- 点击场景热点或底部导航进入近景，使用详情按钮操作；按 **Esc** 或点击 **全景** 返回。
+- 默认房间通过标题下方的入口前往其他场景；新增场景通过右上角菜单切换。
+- 在首次打开页面的 URL 中加上 `#debug`，加载 Tweakpane、性能面板与调试用 OrbitControls；只在已打开页面上修改 hash 不会重新初始化。
 
-Click a numbered hotspot, the computer screens, coffee cup, or chair to move in
-for a closer look. The bottom navigation provides the same actions for keyboard
-and touch users. In the detail card you can pause/resume both computer screens,
-give the coffee a burst of steam, or spin the chair. Press **Esc** or **全景** to
-return to the overview.
+场景切换会刷新页面。探索进度、寄信次数、电车行程和怀表上弦次数只在本次访问中保留；房间的时间、灯光主题、独立灯开关、天气和音量会尝试保存到 localStorage。浏览器禁用存储时，当前访问仍可操作。
 
-- Drag to orbit; use the wheel to zoom.
-- Right/middle drag or Shift/Ctrl + drag to pan.
-- On touchscreens, use one finger to orbit and two fingers to pan/pinch.
-- Add `#debug` to the URL to show the original Tweakpane controls.
-- Exploration progress lasts for the current page visit.
+声音需要用户点击后才会启动。唱片店音乐和房间环境音由浏览器本地合成；后台标签页会暂停相关音效，只有此前仍处于播放意愿的声音才会恢复。房间两块视频屏幕也会在后台暂停，主动暂停的屏幕不会因切回页面而恢复。
 
-Webpack has been updated within version 5 for compatibility with modern Node.js
-(verified with Node.js 24). Existing Three.js assets and APIs remain at r130.
+交互适配键盘焦点、竖屏布局与系统的减少动态效果偏好；不同场景按各自机制暂停后台动画。潮汐邮局的“寄信”只是本地动画，不会发送消息或提交数据。
 
-## Room atmosphere
+## 工程结构
 
-Open **氛围** in the top-right corner to switch between **白天 / 夜晚** and the
-**暖色放松 / 霓虹游戏 / 深夜工作** lighting themes. Changes blend over 1.1 seconds;
-the reduced-motion preference makes them immediate.
+```text
+src/
+  script.js                    入口与场景启动
+  index.html                   默认房间页面与原作者鸣谢
+  Experience/
+    Experience.js              共享相机、渲染与启动流程
+    scenes.js                  场景注册与按需加载
+    roomScene.js               默认房间入口
+    Shared/                    场景切换、热点交互与资源释放工具
+    Observatory/               山脊观星台
+    RecordStore/               雨巷唱片店
+    TidePost/                  潮汐邮局
+    WinterGarden/              雪夜温室
+    MapleStation/              枫谷电车站
+    ClockworkShop/              雨夜钟表铺
+static/                        房间模型、图片、视频与解码器源文件
+docs/images/                   README 使用的场景总览与交互近景截图
+bundler/                       Webpack 配置与体积比较基线
+scripts/report-size.cjs        生产体积与资源完整性检查
+tests/                         Node.js 回归测试
+.github/workflows/ci.yml        安装、测试、构建与体积检查
+```
 
-The panel provides independent desk, PC and TV accent-light switches. Click the
-white panel lamp above the monitor, or its power hotspot, to toggle the desk
-light directly. The lamp and the panel always share the same state. Changing
-the theme or time preserves individually disabled lights and does not pause the
-screen videos.
+技术基础为 Three.js r130、GSAP 与 Webpack 5。场景选择通过 URL 查询参数完成；未知或缺省场景会打开默认房间。新增场景按需加载，不会先下载默认房间的模型、视频和模型加载器。
 
-Time, theme and all three light switches are stored in localStorage and restored
-on the next visit. If browser storage is blocked, the controls still work for
-the current visit. Press **Esc** to close the atmosphere panel first, then again
-to leave a close-up.
+## 构建体积与资源策略
 
-Run the interaction and atmosphere regression checks with `npm test`.
+生产构建保留七个场景和当前画质：
 
-## Weather, sound and a little reward
+- 保留默认房间固定的 2K 烘焙贴图、原视频和模型。
+- 仅在生产产物中排除旧 4K 贴图、未使用的 Basis 文件、Draco 编码器及备用解码器；这些源文件仍保留在 `static/`。
+- 保留压缩模型需要的 JavaScript Draco 解码器，最多使用两个 worker，最后一组资源结算后释放 worker 与生成的 URL。
+- 普通访问不加载调试工具；渲染保留原有抗锯齿、像素比和颜色设置，并移除了未使用的后处理对象。
+- 生产环境默认不生成 source map，运行时、Three.js 核心与场景代码分块输出。
 
-The **氛围 → 天气与声音** tab provides **晴朗 / 下雨 / 飘雪**. Rain and snow fall around
-the outside of the room and blend when switching. Weather and volume are saved
-separately from the lighting preferences. Reduced-motion mode keeps weather
-and fireflies still; hidden pages pause their animation.
+以最近一次优化构建为例，生产目录约 **11.13 MB**，相对 `bundler/size-baseline.json` 中记录的 **24.24 MB** 减少约 **54.1%**。源码仓库仍包含原始资源，大小与生产包不同；实际结果以当前 `npm run size` 为准。
 
-Press **听听这个房间** to enable locally generated stereo ambience: a quiet room
-hum, rain in rainy weather, or soft wind in snowy weather. Use the volume slider
-to adjust it, and press the sound button again to mute. Audio always starts off
-after loading the page, even when saved weather is restored. It requires a
-user gesture, pauses in a background tab, and handles unsupported or blocked
-audio without affecting the room. No external audio assets are downloaded.
+体积报告会统计全部入口脚本。gzip 数字是逐文件估算，实际传输压缩取决于服务器配置；生产目录大小不等于每次访问的下载量，也不代表同等比例的帧率提升。
 
-Discover all three objects to unlock **点亮萤火虫** beside the discovery counter.
-The reward can be toggled without changing the camera, lights or weather; it
-lasts for the current visit along with exploration progress.
+## 仓库与自动检查
 
-## Scene 002 · 山脊观星台
+GitHub Actions 在 push、pull request 或手动触发时执行：
 
-Click **去山脊观星台** under the room title, or open
-`http://localhost:8080/?scene=observatory` after starting the development server.
-The top-right scene menu returns to Room 001 or opens the record store. Scene selection is encoded in the URL; changing
-scenes reloads the page, so the original room's visit-only discovery progress
-starts over. Its saved atmosphere preferences remain available.
+```text
+npm ci → npm test → npm run build → npm run size -- --check
+```
 
-The second scene is a procedural diorama: an open ivory observatory dome,
-articulated telescope, brass star atlas, pine-covered ridge, stone path and warm
-lanterns beneath a moonlit sky. It uses no additional downloaded models, textures
-or packages. The landscape and star distribution use fixed seeds.
+工作流只进行验证，只有仓库内容读取权限，不发布网站。
 
-- **望远镜**: move closer and switch between the survey and elevated observing poses.
-- **星图**: reveal or hide a fictional constellation in the sky.
-- **引路灯**: turn the path lanterns on or off; the station windows stay warm.
-- Click a labelled hotspot, tap an object, or use the bottom navigation.
-  Drag to orbit, scroll to zoom, and press **Esc** or **全景** to reset the view.
-- Portrait framing adapts to the screen. Reduced motion freezes sky shimmer and
-  makes telescope/camera changes immediate; background tabs pause animation.
+源码备份保留 `src/`、`static/`、测试、配置和锁文件。`node_modules/`、`dist/`、`.cache/` 与 `.env*` 被忽略；不含真实凭据的 `.env.example` 可以提交。当前项目无需环境变量即可运行。
 
-Scene configuration lives in `src/Experience/scenes.js` as lightweight metadata
-and lazy world loaders. The entry point awaits `loadSceneOptions(selectedScene)`
-before passing the resolved world class, asset groups, optional resource loader,
-camera and navigation settings to the synchronous `Experience` singleton.
-An absent or unknown scene selects the original room through `roomScene.js`;
-procedural routes do not download its model loaders or media-control code.
-Tweakpane and performance stats are requested only when the URL ends in `#debug`.
-`window.experienceReady` resolves to the initialized experience, or `null` after
-a handled startup failure with a refresh message. Deploy the whole `dist/`
-directory, including the generated JavaScript and CSS chunks.
+`package.json` 的 `private: true` 用于防止误发布到 npm；GitHub 仓库可见性仍需在 GitHub 上选择 **Private**。旧的自动切分支与推送脚本已移除，构建命令只负责生成文件。
 
-Each world implements `update()`, `resize()` and `destroy()`. The observatory
-modules are in `src/Experience/Observatory/`; their groups, event listeners,
-geometries, materials and generated textures belong to the world and are
-released by it.
+## 后续部署说明
 
-Run `npm test` for the room interaction checks plus scene-loading, camera-reset,
-portrait framing and deterministic terrain regressions; `npm run build` produces
-the static site in `dist/`.
+目前按私有源码备份整理。未来部署静态网站时，需要上传完整 `dist/`，包含全部异步 JavaScript、CSS、模型和媒体。
 
-## Scene 003 · 雨巷唱片店
+默认房间仍使用 `/assets/` 根路径；如果部署到 GitHub Pages 的仓库子目录，需先适配资源路径。页面中的社交分享地址目前沿用原演示域名，确定自己的站点地址后再更新。
 
-Open `http://localhost:8080/?scene=records`, click **去雨巷唱片店** under
-the room title, or choose **雨巷唱片店** in the top-right scene menu. All seven
-scenes are reachable from each other. Scene changes reload the page and reset
-visit-only progress; saved room lighting/weather preferences remain available.
+## 权利与许可说明
 
-A small terracotta record store sits on a wet street corner, with a striped
-awning, warm display windows, shelves of sleeves, a bicycle, bench, chalkboard
-and coral umbrella. All geometry, lettering, rain and audio are generated
-locally; there are no additional packages or downloaded media assets.
+当前 `package.json` 保留 `UNLICENSED`，本版本没有为上游代码、模型、贴图、视频及第三方库重新授予统一开源许可。公开、再分发或商用前，应分别确认相关代码与素材的许可。
 
-- **黑胶唱机** lowers the tonearm, rotates the record and plays an original,
-  softly synthesized eight-bar jazz loop. Audio starts only after a click.
-  Click again to pause. Unsupported or blocked audio provides a retry message.
-- **店铺招牌** switches the neon signs off or on while the windows stay warm.
-- **雨停之前** fades rain and puddle ripples out or back in, independently of
-  music and signage. The wet pavement remains after the rain stops.
-- Hotspots, model taps and bottom buttons share the same actions. **Esc** closes
-  the scene menu first or returns a close-up to the overview. Portrait layouts
-  reframe the camera; reduced motion freezes rain and record rotation.
-- Background tabs pause rain, rotation and the audio scheduler. Returning to the
-  page only resumes music if the user had left it playing.
-
-`src/Experience/RecordStore/` contains the world controller, Architecture,
-Street, Rain, VinylSound and HUD. `src/Experience/Shared/SceneSwitcher.js`
-builds navigation while retaining unrelated URL parameters and debug fragments.
-`src/Experience/scenes.js` is the registry for the procedural worlds.
-
-`npm test` covers the existing room/observatory interactions and the record
-store's audio gesture gating, rejected/pending audio requests, background
-playback, rain placement and scene links. `npm run build` emits the static site.
-
-## Scene 004 · 潮汐邮局
-
-Open `http://localhost:8080/?scene=tide`, click **去潮汐邮局** under the room
-title, or choose **潮汐邮局** from the scene menu. The cream clapboard post office
-sits on a timber pier over a shallow teal sea, beside a moored rowboat and a
-small harbor beacon. The coral roof, mail counter, envelopes, boat, ropework,
-lettering and water are all generated locally with no additional dependencies.
-
-- **寄一封信** seals an envelope, guides it into the physical mailbox, closes
-  the slot flap, raises the flag and displays a receipt. Delivery takes about
-  2.6 seconds; the action becomes available again after completion. This is a
-  local scene animation and never sends a message or submits data.
-- **航标灯** independently switches the lantern and its soft light cones. Its
-  optical assembly slowly rotates while the lamp is on.
-- **潮来潮往** blends between low tide (`Y=-0.25`) and high tide (`Y=0.2`).
-  The boat floats with the same water level and its mooring ropes follow it.
-- Model taps, projected markers and the footer navigation share the same detail
-  views. **Esc** closes the scene menu first, or returns to the overview.
-- Reduced motion makes delivery and tide changes immediate, keeps the boat
-  still and freezes the water/beacon animation. Background tabs pause all scene
-  animation and preserve a pending delivery until returning.
-
-`src/Experience/TidePost/` contains Architecture, Harbor, Ocean, the scene
-controller and the HUD. Shared input/detail navigation is in
-`src/Experience/Shared/SceneExploration.js`; `disposeGroup.js` releases shared
-GPU resources exactly once. Scene registration remains in
-`src/Experience/scenes.js`. Changing scenes reloads the page; mail counts last
-for that visit, alongside the other scenes' visit-only discoveries.
-
-The regression checks cover tide bounds and convergence, boat and rope motion,
-mailbox animation, independent controls, reduced motion, hidden-page pause,
-keyboard focus, gesture cancellation and resource cleanup.
-
-## Scene 005 · 雪夜温室
-
-Open `http://localhost:8080/?scene=greenhouse` or choose **雪夜温室** from the
-scene menu. Snow falls around a glasshouse with copper framing, terracotta
-pots, a seedling bench, and two amber pendant lights.
-
-- **浇水** tilts the watering can and animates droplets into the seedling tray.
-  The action becomes available again once the can returns to the bench.
-- **暖灯** toggles both pendant lights and their illumination of the plants.
-- **天窗** opens or closes the hinged roof vent independently of the lights.
-
-The scene uses the shared camera and exploration controls. Reduced motion holds
-the snowfall still and applies the watering and vent actions immediately.
-Animations pause while the page is hidden.
-
-## Scene 006 · 枫谷电车站
-
-Open `http://localhost:8080/?scene=maple`, click **去枫谷电车站** from the room,
-or choose **枫谷电车站** in any procedural scene's menu. A mint-green vintage
-tram waits beside a timber shelter, a warm ticket kiosk and an autumn grove.
-The closed-loop rails, carriage, platform, trees and lettering are generated
-locally without additional assets, packages or network requests.
-
-- **电车** closes its sliding doors, makes one circuit and returns to the same
-  stop with its doors open. A departure cannot be queued twice; a completed
-  journey increments the visit-only counter once. You can depart again.
-- **站台灯** switches the platform lamps independently. The tram headlights,
-  cabin and ticket-kiosk windows remain warm.
-- **线路牌** physically turns the timetable over to reveal the local loop map;
-  another click turns it back.
-- Model taps, projected markers and footer buttons use shared exploration.
-  **Esc** closes the scene menu before returning a detail to the overview.
-  Desktop-to-portrait resize reframes the current detail without selecting it
-  again. Focus lost while departure is disabled returns only if the user has
-  not moved focus elsewhere.
-- Reduced motion completes the journey and board changes immediately. Hidden
-  pages pause the journey rather than skipping it on return. No audio is
-  auto-started, and this scene makes no external submissions.
-
-`src/Experience/MapleStation/` contains the world, Railway, Tram, Station,
-Landscape and HUD. Resources are released through the shared instanced-resource
-disposer. `npm test` runs the original checks plus railway closure, deterministic
-landscape, journey/door state, independent controls, hidden-page pause, reduced
-motion, seven-scene navigation and cleanup regressions. `npm run build` generates
-the production site.
+保留原始来源、页面鸣谢和第三方说明；Draco 与 Basis 的说明分别位于 `static/draco/README.md`、`static/basis/README.md`，依赖包也保留各自的许可信息。
