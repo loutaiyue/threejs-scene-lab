@@ -10,19 +10,20 @@ export default class Resources extends EventEmitter
 
         // Items (will contain every resources)
         this.items = {}
+        this.destroyed = false
 
         // Loader
-        this.loader = new Loader({ renderer: this.renderer })
+        this.loader = new Loader()
 
         this.groups = {}
         this.groups.assets = [..._assets]
         this.groups.loaded = []
         this.groups.current = null
-        this.loadNextGroup()
 
         // Loader file end event
         this.loader.on('fileEnd', (_resource, _data) =>
         {
+            if(this.destroyed) return
             let data = _data
 
             // Convert to texture
@@ -42,23 +43,34 @@ export default class Resources extends EventEmitter
             this.trigger('progress', [this.groups.current, _resource, data])
         })
 
+        this.loader.on('error', (resource, error) =>
+        {
+            this.groups.current.failed = true
+            this.trigger('error', [resource, error])
+        })
+
         // Loader all end event
         this.loader.on('end', () =>
         {
+            if(this.destroyed) return
             this.groups.loaded.push(this.groups.current)
             
             // Trigger
-            this.trigger('groupEnd', [this.groups.current])
+            if(!this.groups.current.failed) this.trigger('groupEnd', [this.groups.current])
 
-            if(this.groups.assets.length > 0)
+            if(!this.groups.current.failed && this.groups.assets.length > 0)
             {
                 this.loadNextGroup()
             }
             else
             {
-                this.trigger('end')
+                this.loader.releaseDecoders()
+                if(!this.groups.current.failed) this.trigger('end')
             }
         })
+
+        if(this.groups.assets.length) this.loadNextGroup()
+        else this.loader.releaseDecoders()
     }
 
     loadNextGroup()
@@ -98,6 +110,9 @@ export default class Resources extends EventEmitter
 
     destroy()
     {
+        if(this.destroyed) return
+        this.destroyed = true
+        this.loader.destroy()
         for(const _itemKey in this.items)
         {
             const item = this.items[_itemKey]
@@ -106,5 +121,7 @@ export default class Resources extends EventEmitter
                 item.dispose()
             }
         }
+        this.items = {}
+        this.callbacks = { base: {} }
     }
 }

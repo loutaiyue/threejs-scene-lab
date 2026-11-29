@@ -21,9 +21,11 @@ export default class World
         this.config = this.experience.config
         this.scene = this.experience.scene
         this.resources = this.experience.resources
+        this.destroyed = false
         
-        this.resources.on('groupEnd', (_group) =>
+        this.resources.on('groupEnd.room', (_group) =>
         {
+            if(this.destroyed) return
             if(_group.name === 'base')
             {
                 this.setBaked()
@@ -91,11 +93,13 @@ export default class World
 
     resize()
     {
+        if(this.destroyed) return
         if(this.exploration) this.exploration.resize()
     }
 
     update()
     {
+        if(this.destroyed) return
         if(this.googleLeds)
             this.googleLeds.update()
 
@@ -123,9 +127,15 @@ export default class World
 
     destroy()
     {
+        if(this.destroyed) return
+        this.destroyed = true
+        this.resources.off('groupEnd.room')
+        if(this.pcScreen) this.pcScreen.destroy()
+        if(this.macScreen) this.macScreen.destroy()
         if(this.exploration) this.exploration.destroy()
         if(this.ambience) this.ambience.destroy()
         if(this.environment) this.environment.destroy()
         if(this.fireflies) this.fireflies.destroy()
+        this.resources.destroy()
     }
 }

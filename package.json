@@ -4,6 +4,8 @@
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "build": "webpack --config ./bundler/webpack.prod.js",
+    "build:debug": "webpack --config ./bundler/webpack.prod.js --devtool source-map",
+    "size": "node scripts/report-size.cjs",
     "dev": "webpack serve --config ./bundler/webpack.dev.js",
     "prod": "git switch prod; git merge main; git push; git switch main"
   },

@@ -3,7 +3,10 @@ const HtmlWebpackPlugin = require('html-webpack-plugin')
 const MiniCSSExtractPlugin = require('mini-css-extract-plugin')
 const path = require('path')
 
-module.exports = {
+const staticRoot = path.resolve(__dirname, '../static')
+const originalTextures = new Set(['bakedDay.jpg', 'bakedNight.jpg', 'bakedNeutral.jpg', 'lightMap.jpg'])
+
+module.exports = (production = false) => ({
     entry: path.resolve(__dirname, '../src/script.js'),
     output:
     {
@@ -15,7 +18,18 @@ module.exports = {
     [
         new CopyWebpackPlugin({
             patterns: [
-                { from: path.resolve(__dirname, '../static') }
+                {
+                    from: staticRoot,
+                    filter: (filename) =>
+                    {
+                        if(!production) return true
+                        const relative = path.relative(staticRoot, filename).split(path.sep).join('/')
+                        if(relative.startsWith('basis/')) return false
+                        if(relative.startsWith('draco/'))
+                            return relative === 'draco/draco_decoder.js' || relative === 'draco/README.md'
+                        return relative !== '.gitkeep' && !originalTextures.has(relative.replace(/^assets\//, ''))
+                    }
+                }
             ]
         }),
         new HtmlWebpackPlugin({
@@ -95,4 +109,4 @@ module.exports = {
             }
         ]
     }
-}
+})

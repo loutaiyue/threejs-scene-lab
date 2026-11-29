@@ -21,6 +21,36 @@ npm run dev
 npm run build
 ```
 
+## Production size and runtime overhead
+
+`npm run build` keeps all seven scenes and the current visual quality, but excludes
+the archived 4K room textures, unused Basis files, Draco encoders and alternate
+decoders. Original source assets remain in `static/`. The room still uses its
+fixed 2048-square textures and the original videos and models. Production retains
+the JavaScript Draco decoder required by the compressed GLTF models.
+
+Run `npm run size` after a build to see deployment size, category totals, and raw
+and estimated gzip sizes for scripts and styles. Initial JavaScript includes
+every entry script, including the shared Three.js vendor and runtime chunks.
+Gzip estimates require compression at the hosting server; deployment size is
+not the amount downloaded by every scene. `npm run size -- --check` enforces a
+12 MB decimal production budget and checks required and excluded assets. The
+comparison baseline in `bundler/size-baseline.json` is commit `dcb3faf`.
+
+Production source maps are off by default. Use `npm run build:debug` when source
+maps are needed; this is a larger diagnostic build, so run the ordinary build
+again before checking the production budget or deploying. Development source
+maps are unchanged. Deploy the complete generated directory, including runtime,
+vendor and asynchronous scene chunks.
+
+Normal visits do not import or construct debug OrbitControls; these load with
+the other tools only for an initial `#debug` URL. Rendering keeps its existing
+antialiasing, pixel ratio, colors and direct-render path without constructing an
+unused postprocessing composer. Draco uses at most two workers, then terminates
+them and revokes its generated worker URL after the final asset group settles.
+Room screens pause in background tabs and resume only when playback was still
+wanted; an explicit user pause survives tab changes.
+
 ## Room exploration
 
 Click a numbered hotspot, the computer screens, coffee cup, or chair to move in

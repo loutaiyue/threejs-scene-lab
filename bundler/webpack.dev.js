@@ -9,7 +9,7 @@ const infoColor = (_message) =>
 }
 
 module.exports = merge(
-    commonConfiguration,
+    commonConfiguration(),
     {
         mode: 'development',
         devServer:

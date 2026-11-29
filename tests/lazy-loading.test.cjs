@@ -99,14 +99,16 @@ test('debug dependencies are fetched only for an explicit debug route', async ()
     const requests = []
     const tools = await load('Experience/debugTools.js', {
         tweakpane: () => { requests.push('tweakpane'); return { Pane: class Pane {} } },
-        './Utils/Stats.js': () => { requests.push('stats'); return { __esModule: true, default: class Stats {} } }
+        './Utils/Stats.js': () => { requests.push('stats'); return { __esModule: true, default: class Stats {} } },
+        'three/examples/jsm/controls/OrbitControls.js': () => { requests.push('orbit'); return { OrbitControls: class OrbitControls {} } }
     })
     assert.equal(await tools.loadDebugTools(false), null)
     assert.deepEqual(requests, [])
     const loaded = await tools.loadDebugTools(true)
     assert.equal(typeof loaded.Pane, 'function')
     assert.equal(typeof loaded.Stats, 'function')
-    assert.deepEqual(requests.sort(), ['stats', 'tweakpane'])
+    assert.equal(typeof loaded.OrbitControls, 'function')
+    assert.deepEqual(requests.sort(), ['orbit', 'stats', 'tweakpane'])
 })
 
 test('entry bootstrap resolves scene and optional debug chunks before constructing Experience', async () => {
@@ -177,7 +179,8 @@ for(const [label, initialHash, pendingHash, debugEnabled] of [
         }, globals).default
         const debugTools = load('Experience/debugTools.js', {
             tweakpane: () => { requests.push('tweakpane'); return { Pane } },
-            './Utils/Stats.js': () => { requests.push('stats'); return { __esModule: true, default: Stats } }
+            './Utils/Stats.js': () => { requests.push('stats'); return { __esModule: true, default: Stats } },
+            'three/examples/jsm/controls/OrbitControls.js': () => { requests.push('orbit'); return { OrbitControls: class {} } }
         }, globals)
         const sceneRegistry = load('Experience/scenes.js')
         let resolveWorld, worldLoads = 0
@@ -207,7 +210,7 @@ for(const [label, initialHash, pendingHash, debugEnabled] of [
         assert.ok(experience.world instanceof World)
         assert.equal(experience.config.width, 800)
         assert.equal(experience.config.debug, debugEnabled, 'debug must follow the initial hash, not the hash after world loading')
-        assert.deepEqual(requests.sort(), debugEnabled ? ['stats', 'tweakpane'] : [])
+        assert.deepEqual(requests.sort(), debugEnabled ? ['orbit', 'stats', 'tweakpane'] : [])
         assert.equal(created.stats.length, debugEnabled ? 1 : 0)
         assert.equal(created.panes.length, debugEnabled ? 1 : 0)
         assert.equal(experience.stats, created.stats[0])

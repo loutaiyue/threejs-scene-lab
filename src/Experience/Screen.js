@@ -17,8 +17,11 @@ export default class Screen
         this.destroyed = false
         this.playbackRequest = 0
         this.wantsPlayback = true
+        this.document = document
+        this.onVisibilityChange = () => this.syncVisibility()
 
         this.setModel()
+        this.document.addEventListener('visibilitychange', this.onVisibilityChange)
     }
 
     setModel()
@@ -31,7 +34,7 @@ export default class Screen
         this.model.element.loop = true
         this.model.element.controls = true
         this.model.element.playsInline = true
-        this.model.element.autoplay = true
+        this.model.element.autoplay = !this.document.hidden
         this.model.element.src = this.sourcePath
         this.play()
 
@@ -57,6 +60,7 @@ export default class Screen
 
         const request = ++this.playbackRequest
         this.wantsPlayback = true
+        if(this.document?.hidden) return false
 
         try
         {
@@ -65,11 +69,27 @@ export default class Screen
         catch(_error)
         {
             // Autoplay may be blocked; the user can retry through the interaction button.
-            if(request === this.playbackRequest)
+            if(request === this.playbackRequest && !this.document?.hidden)
                 this.wantsPlayback = false
         }
 
-        return !this.destroyed && !this.model.element.paused
+        if(this.destroyed || this.document?.hidden || !this.wantsPlayback)
+        {
+            this.model.element.pause()
+            return false
+        }
+        return request === this.playbackRequest && !this.model.element.paused
+    }
+
+    syncVisibility()
+    {
+        if(this.destroyed) return
+        if(this.document.hidden)
+        {
+            this.playbackRequest++
+            this.model.element.pause()
+        }
+        else if(this.wantsPlayback) this.play()
     }
 
     async togglePlayback()
@@ -88,6 +108,7 @@ export default class Screen
 
     pause()
     {
+        if(this.destroyed) return
         this.playbackRequest++
         this.wantsPlayback = false
         this.model.element.pause()
@@ -95,9 +116,11 @@ export default class Screen
 
     destroy()
     {
+        if(this.destroyed) return
         this.destroyed = true
         this.playbackRequest++
         this.wantsPlayback = false
+        this.document.removeEventListener('visibilitychange', this.onVisibilityChange)
         this.model.element.pause()
         this.model.element.removeAttribute('src')
         this.model.element.load()

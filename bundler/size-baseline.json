@@ -1,0 +1,18 @@
+{
+  "commit": "dcb3faf",
+  "initialJavaScriptBytes": 595243,
+  "initialJavaScriptGzipBytes": 146331,
+  "totalBytes": 24235370,
+  "categories": {
+    "Other": 19888,
+    "Original 4K textures": 5104799,
+    "Models": 330340,
+    "Room textures": 2219636,
+    "Screen videos": 5613163,
+    "Codecs": 3763458,
+    "Application JavaScript": 1311402,
+    "Source maps": 4745333,
+    "Application CSS": 79391,
+    "Social image": 1047960
+  }
+}

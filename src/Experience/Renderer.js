@@ -1,7 +1,5 @@
 import * as THREE from 'three'
 import Experience from './Experience.js'
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 
 export default class Renderer
 {
@@ -16,10 +14,7 @@ export default class Renderer
         this.scene = this.experience.scene
         this.camera = this.experience.camera
         
-        this.usePostprocess = false
-
         this.setInstance()
-        this.setPostProcess()
     }
 
     setInstance()
@@ -59,64 +54,23 @@ export default class Renderer
         }
     }
 
-    setPostProcess()
-    {
-        this.postProcess = {}
-
-        /**
-         * Render pass
-         */
-        this.postProcess.renderPass = new RenderPass(this.scene, this.camera.instance)
-
-        /**
-         * Effect composer
-         */
-        const RenderTargetClass = this.config.pixelRatio >= 2 ? THREE.WebGLRenderTarget : THREE.WebGLMultisampleRenderTarget
-        // const RenderTargetClass = THREE.WebGLRenderTarget
-        this.renderTarget = new RenderTargetClass(
-            this.config.width,
-            this.config.height,
-            {
-                generateMipmaps: false,
-                minFilter: THREE.LinearFilter,
-                magFilter: THREE.LinearFilter,
-                format: THREE.RGBFormat,
-                encoding: THREE.sRGBEncoding
-            }
-        )
-        this.postProcess.composer = new EffectComposer(this.instance, this.renderTarget)
-        this.postProcess.composer.setSize(this.config.width, this.config.height)
-        this.postProcess.composer.setPixelRatio(this.config.pixelRatio)
-
-        this.postProcess.composer.addPass(this.postProcess.renderPass)
-    }
-
     resize()
     {
+        if(this.destroyed) return
         // Instance
         this.instance.setSize(this.config.width, this.config.height)
         this.instance.setPixelRatio(this.config.pixelRatio)
-
-        // Post process
-        this.postProcess.composer.setSize(this.config.width, this.config.height)
-        this.postProcess.composer.setPixelRatio(this.config.pixelRatio)
     }
 
     update()
     {
+        if(this.destroyed) return
         if(this.stats)
         {
             this.stats.beforeRender()
         }
 
-        if(this.usePostprocess)
-        {
-            this.postProcess.composer.render()
-        }
-        else
-        {
-            this.instance.render(this.scene, this.camera.instance)
-        }
+        this.instance.render(this.scene, this.camera.instance)
 
         if(this.stats)
         {
@@ -126,10 +80,9 @@ export default class Renderer
 
     destroy()
     {
+        if(this.destroyed) return
+        this.destroyed = true
         this.instance.renderLists.dispose()
         this.instance.dispose()
-        this.renderTarget.dispose()
-        this.postProcess.composer.renderTarget1.dispose()
-        this.postProcess.composer.renderTarget2.dispose()
     }
 }

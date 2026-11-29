@@ -1,180 +1,118 @@
 import EventEmitter from './EventEmitter.js'
-import Experience from '../Experience.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
-import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js'
-import { BasisTextureLoader } from 'three/examples/jsm/loaders/BasisTextureLoader.js'
 
-export default class Resources extends EventEmitter
+export default class Loader extends EventEmitter
 {
-    /**
-     * Constructor
-     */
     constructor()
     {
         super()
-
-        this.experience = new Experience()
-        this.renderer = this.experience.renderer.instance
-
-        this.setLoaders()
-
         this.toLoad = 0
         this.loaded = 0
         this.items = {}
+        this.destroyed = false
+        this.pendingModels = 0
+        this.releaseRequested = false
+        this.setLoaders()
     }
 
-    /**
-     * Set loaders
-     */
     setLoaders()
     {
-        this.loaders = []
-
-        // Images
-        this.loaders.push({
-            extensions: ['jpg', 'png'],
-            action: (_resource) =>
-            {
-                const image = new Image()
-
-                image.addEventListener('load', () =>
-                {
-                    this.fileLoadEnd(_resource, image)
-                })
-
-                image.addEventListener('error', () =>
-                {
-                    this.fileLoadEnd(_resource, image)
-                })
-
-                image.src = _resource.source
-            }
-        })
-
-        // Basis images
-        const basisLoader = new BasisTextureLoader()
-        basisLoader.setTranscoderPath('basis')
-        basisLoader.detectSupport(this.renderer)
-
-        this.loaders.push({
-            extensions: ['basis'],
-            action: (_resource) =>
-            {
-                basisLoader.load(_resource.source, (_data) =>
-                {
-                    this.fileLoadEnd(_resource, _data)
-                })
-            }
-        })
-
-        // Draco
-        const dracoLoader = new DRACOLoader()
-        dracoLoader.setDecoderPath('draco/')
-        dracoLoader.setDecoderConfig({ type: 'js' })
-
-        this.loaders.push({
-            extensions: ['drc'],
-            action: (_resource) =>
-            {
-                dracoLoader.load(_resource.source, (_data) =>
-                {
-                    this.fileLoadEnd(_resource, _data)
-
-                    DRACOLoader.releaseDecoderModule()
-                })
-            }
-        })
-
-        // GLTF
+        this.dracoLoader = new DRACOLoader()
+        this.dracoLoader.setDecoderPath('draco/')
+        this.dracoLoader.setDecoderConfig({ type: 'js' })
+        this.dracoLoader.setWorkerLimit(2)
         const gltfLoader = new GLTFLoader()
-        gltfLoader.setDRACOLoader(dracoLoader)
-
-        this.loaders.push({
-            extensions: ['glb', 'gltf'],
-            action: (_resource) =>
+        gltfLoader.setDRACOLoader(this.dracoLoader)
+        this.loaders = [
             {
-                gltfLoader.load(_resource.source, (_data) =>
+                extensions: ['jpg', 'png'],
+                action: (resource) =>
                 {
-                    this.fileLoadEnd(_resource, _data)
-                })
-            }
-        })
-
-        // FBX
-        const fbxLoader = new FBXLoader()
-
-        this.loaders.push({
-            extensions: ['fbx'],
-            action: (_resource) =>
+                    const image = new Image()
+                    image.addEventListener('load', () => this.fileLoadEnd(resource, image), { once: true })
+                    image.addEventListener('error', () => this.fileLoadError(resource, new Error('Image could not be loaded')), { once: true })
+                    image.src = resource.source
+                }
+            },
             {
-                fbxLoader.load(_resource.source, (_data) =>
+                extensions: ['glb', 'gltf'],
+                action: (resource) =>
                 {
-                    this.fileLoadEnd(_resource, _data)
-                })
+                    this.pendingModels++
+                    let settled = false
+                    const complete = (data, error) =>
+                    {
+                        if(settled) return
+                        settled = true
+                        this.pendingModels--
+                        // In-flight parses must finish before terminating their shared workers.
+                        if(this.releaseRequested) this.releaseDecoders()
+                        if(error) this.fileLoadError(resource, error)
+                        else this.fileLoadEnd(resource, data)
+                    }
+                    try { gltfLoader.load(resource.source, data => complete(data), undefined, error => complete(undefined, error)) }
+                    catch(error) { complete(undefined, error) }
+                }
             }
-        })
-
-        // RGBE | HDR
-        const rgbeLoader = new RGBELoader()
-
-        this.loaders.push({
-            extensions: ['hdr'],
-            action: (_resource) =>
-            {
-                rgbeLoader.load(_resource.source, (_data) =>
-                {
-                    this.fileLoadEnd(_resource, _data)
-                })
-            }
-        })
+        ]
     }
 
-    /**
-     * Load
-     */
-    load(_resources = [])
+    load(resources = [])
     {
-        for(const _resource of _resources)
+        if(this.destroyed) return
+        if(this.releaseRequested) throw new Error('Resource loading has already completed')
+        const requests = resources.map(resource =>
         {
-            this.toLoad++
-            const extensionMatch = _resource.source.match(/\.([a-z]+)$/)
-
-            if(typeof extensionMatch[1] !== 'undefined')
-            {
-                const extension = extensionMatch[1]
-                const loader = this.loaders.find((_loader) => _loader.extensions.find((_extension) => _extension === extension))
-
-                if(loader)
-                {
-                    loader.action(_resource)
-                }
-                else
-                {
-                    console.warn(`Cannot found loader for ${_resource}`)
-                }
-            }
-            else
-            {
-                console.warn(`Cannot found extension of ${_resource}`)
-            }
-        }
+            const extension = resource.source.split('.').pop().toLowerCase()
+            const loader = this.loaders.find(loader => loader.extensions.includes(extension))
+            if(!loader) throw new Error('Unsupported resource: ' + resource.source)
+            return { resource, loader }
+        })
+        this.toLoad += requests.length
+        for(const { resource, loader } of requests) loader.action(resource)
+        if(!requests.length) this.trigger('end')
     }
 
-    /**
-     * File load end
-     */
-    fileLoadEnd(_resource, _data)
+    fileLoadEnd(resource, data)
     {
         this.loaded++
-        this.items[_resource.name] = _data
-
-        this.trigger('fileEnd', [_resource, _data])
-
-        if(this.loaded === this.toLoad)
+        if(!this.destroyed)
         {
-            this.trigger('end')
+            this.items[resource.name] = data
+            this.trigger('fileEnd', [resource, data])
+            if(this.loaded === this.toLoad) this.trigger('end')
         }
+    }
+
+    fileLoadError(resource, error)
+    {
+        this.loaded++
+        if(!this.destroyed)
+        {
+            this.trigger('error', [resource, error])
+            if(this.loaded === this.toLoad) this.trigger('end')
+        }
+    }
+
+    releaseDecoders()
+    {
+        this.releaseRequested = true
+        if(this.pendingModels || !this.dracoLoader) return
+        const decoder = this.dracoLoader
+        this.dracoLoader = null
+        decoder.dispose()
+        // Three r130 terminates workers but does not revoke this generated URL.
+        if(decoder.workerSourceURL) URL.revokeObjectURL(decoder.workerSourceURL)
+        decoder.workerSourceURL = ''
+    }
+
+    destroy()
+    {
+        if(this.destroyed) return
+        this.destroyed = true
+        this.releaseDecoders()
+        this.items = {}
+        this.callbacks = { base: {} }
     }
 }

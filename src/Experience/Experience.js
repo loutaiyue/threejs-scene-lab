@@ -127,6 +127,17 @@ export default class Experience
     setResources(assetGroups, ResourcesClass)
     {
         this.resources = new ResourcesClass(assetGroups)
+        this.resources.on?.('error', (resource, error) =>
+        {
+            console.error('Unable to load room resource', resource.source, error)
+            this.failed = true
+            this.time.stop()
+            this.renderer.destroy()
+            this.targetElement.removeAttribute('aria-busy')
+            this.targetElement.setAttribute('data-scene-state', 'error')
+            this.targetElement.setAttribute('role', 'alert')
+            this.targetElement.textContent = '暂时无法打开这个场景，请刷新页面重试。'
+        })
     }
 
     setWorld(WorldClass)
@@ -141,6 +152,7 @@ export default class Experience
 
     update()
     {
+        if(this.failed) return
         if(this.stats)
             this.stats.update()
         

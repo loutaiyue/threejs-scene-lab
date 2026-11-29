@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import Experience from './Experience.js'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 export default class Camera
 {
@@ -41,6 +40,8 @@ export default class Camera
         this.modes.default.instance.rotation.reorder('YXZ')
 
         // Debug
+        if(!this.config.debug) return
+        const { OrbitControls } = this.experience.debugTools
         this.modes.debug = {}
         this.modes.debug.instance = this.instance.clone()
         this.modes.debug.instance.rotation.reorder('YXZ')
@@ -64,14 +65,17 @@ export default class Camera
         this.modes.default.instance.aspect = this.config.width / this.config.height
         this.modes.default.instance.updateProjectionMatrix()
 
-        this.modes.debug.instance.aspect = this.config.width / this.config.height
-        this.modes.debug.instance.updateProjectionMatrix()
+        if(this.modes.debug)
+        {
+            this.modes.debug.instance.aspect = this.config.width / this.config.height
+            this.modes.debug.instance.updateProjectionMatrix()
+        }
     }
 
     update()
     {
         // Update debug orbit controls
-        this.modes.debug.orbitControls.update()
+        if(this.modes.debug) this.modes.debug.orbitControls.update()
 
         // Apply coordinates
         this.instance.position.copy(this.modes[this.mode].instance.position)
@@ -81,6 +85,8 @@ export default class Camera
 
     destroy()
     {
-        this.modes.debug.orbitControls.destroy()
+        if(this.destroyed) return
+        this.destroyed = true
+        if(this.modes.debug) this.modes.debug.orbitControls.dispose()
     }
 }
