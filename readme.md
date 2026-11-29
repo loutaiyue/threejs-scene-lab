@@ -8,7 +8,7 @@
 
 *当前版本的本地浏览器运行实拍。*
 
-当前用于个人学习与私有源码备份。源码仓库：[loutaiyue/threejs-scene-lab](https://github.com/loutaiyue/threejs-scene-lab)。
+本仓库公开记录个人学习过程与多场景交互实验。源码仓库：[loutaiyue/threejs-scene-lab](https://github.com/loutaiyue/threejs-scene-lab)。
 
 ## 来源与鸣谢
 
@@ -148,11 +148,11 @@ npm ci → npm test → npm run build → npm run size -- --check
 
 源码备份保留 `src/`、`static/`、测试、配置和锁文件。`node_modules/`、`dist/`、`.cache/` 与 `.env*` 被忽略；不含真实凭据的 `.env.example` 可以提交。当前项目无需环境变量即可运行。
 
-`package.json` 的 `private: true` 用于防止误发布到 npm；GitHub 仓库可见性仍需在 GitHub 上选择 **Private**。旧的自动切分支与推送脚本已移除，构建命令只负责生成文件。
+`package.json` 的 `private: true` 用于防止误发布到 npm，不影响本 GitHub 仓库的公开可见性。旧的自动切分支与推送脚本已移除，构建命令只负责生成文件。
 
 ## 后续部署说明
 
-目前按私有源码备份整理。未来部署静态网站时，需要上传完整 `dist/`，包含全部异步 JavaScript、CSS、模型和媒体。
+当前以源码仓库的形式公开。未来部署静态网站时，需要上传完整 `dist/`，包含全部异步 JavaScript、CSS、模型和媒体。
 
 默认房间仍使用 `/assets/` 根路径；如果部署到 GitHub Pages 的仓库子目录，需先适配资源路径。页面中的社交分享地址目前沿用原演示域名，确定自己的站点地址后再更新。
 
